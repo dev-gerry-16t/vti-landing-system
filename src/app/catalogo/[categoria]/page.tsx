@@ -8,6 +8,7 @@ import { Isotipo } from "@/components/brand/Isotipo";
 import { catalogCategories } from "@/data/catalog";
 import { getCatalogProducts } from "@/lib/catalog-data";
 import { ENVASE_CATEGORY_SLUGS } from "@/lib/catalog-map";
+import { shareMetadata } from "@/lib/share";
 
 type Props = {
   params: Promise<{ categoria: string }>;
@@ -24,7 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     category?.description ??
     "Explora esencias, colorantes y materia prima. Busca por nombre o clave y cotiza por WhatsApp.";
-  return { title, description };
+  return {
+    title,
+    description,
+    ...shareMetadata({ title, description, url: `/catalogo/${categoria}` }),
+  };
 }
 
 function CatalogFallback() {

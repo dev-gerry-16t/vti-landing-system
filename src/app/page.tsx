@@ -13,6 +13,7 @@ import {
   Wholesale,
 } from "@/components/landing/Sections";
 import { site } from "@/config/site";
+import { shareMetadata } from "@/lib/share";
 
 const title = "VALMARTI | Materia prima para productos de limpieza e higiene";
 const description =
@@ -21,13 +22,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: {
-    title,
-    description,
-    type: "website",
-    locale: "es_MX",
-  },
-  twitter: { card: "summary_large_image" },
+  ...shareMetadata({ title, description, url: "/" }),
 };
 
 export default function HomePage() {

@@ -9,6 +9,7 @@ import { site } from "@/config/site";
 import { findPublishedSku, money, presentation, skuDocumentTitle, skuHref } from "@/lib/catalog";
 import { getCatalogProducts } from "@/lib/catalog-data";
 import { ENVASE_CATEGORY_SLUGS } from "@/lib/catalog-map";
+import { shareMetadata } from "@/lib/share";
 
 type Props = {
   params: Promise<{ categoria: string; sku: string; slug: string }>;
@@ -57,16 +58,30 @@ function CatalogFallback() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loaded = await loadSku(params);
   if (loaded.status !== "ok") {
-    return { title: "Catálogo | VALMARTI · Soluciones Químicas" };
+    const title = "Catálogo | VALMARTI · Soluciones Químicas";
+    return {
+      title,
+      ...shareMetadata({
+        title,
+        description: "Explora esencias, colorantes y materia prima. Busca por nombre o clave y cotiza por WhatsApp.",
+      }),
+    };
   }
   const label = presentation(loaded.variant);
   const title = skuDocumentTitle(loaded.product, loaded.variant);
   const description = `${loaded.product.nombre} de ${loaded.product.categoria}, ${label}, ${money(loaded.variant.precio)} MXN antes de IVA.`;
+  const image = loaded.variant.imagen || loaded.product.imagen;
   return {
     title,
     description,
     alternates: { canonical: loaded.canonical },
-    openGraph: { title, description, url: loaded.canonical },
+    ...shareMetadata({
+      title,
+      description,
+      url: loaded.canonical,
+      image,
+      alt: `${loaded.product.nombre}, ${label}`,
+    }),
   };
 }
 

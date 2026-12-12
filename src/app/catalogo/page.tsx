@@ -5,11 +5,16 @@ import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
 import { CatalogStatus } from "@/components/catalog/CatalogStatus";
 import { Isotipo } from "@/components/brand/Isotipo";
 import { getCatalogProducts } from "@/lib/catalog-data";
+import { shareMetadata } from "@/lib/share";
+
+const title = "Catálogo | VALMARTI · Soluciones Químicas";
+const description =
+  "Explora esencias, colorantes y materia prima. Busca por nombre o clave y cotiza por WhatsApp.";
 
 export const metadata: Metadata = {
-  title: "Catálogo | VALMARTI · Soluciones Químicas",
-  description:
-    "Explora esencias, colorantes y materia prima. Busca por nombre o clave y cotiza por WhatsApp.",
+  title,
+  description,
+  ...shareMetadata({ title, description, url: "/catalogo" }),
 };
 
 function CatalogFallback() {

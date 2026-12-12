@@ -4,6 +4,8 @@ import { Montserrat, Open_Sans } from "next/font/google";
 
 import { AnnouncementBar, Navbar, NavbarFallback } from "@/components/landing/Header";
 import { Footer, WhatsAppFab } from "@/components/landing/Footer";
+import { site } from "@/config/site";
+import { shareMetadata } from "@/lib/share";
 
 import "./globals.css";
 
@@ -20,10 +22,16 @@ const openSans = Open_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.websiteUrl),
   title: "VALMARTI · Soluciones Químicas",
   description:
     "Materia prima para productos de limpieza, higiene y fragancia. Menudeo y mayoreo con envíos a todo México.",
   icons: { icon: "/favicon.svg" },
+  ...shareMetadata({
+    title: "VALMARTI · Soluciones Químicas",
+    description:
+      "Materia prima para productos de limpieza, higiene y fragancia. Menudeo y mayoreo con envíos a todo México.",
+  }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

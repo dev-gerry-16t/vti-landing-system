@@ -36,7 +36,7 @@ function CatalogFallback() {
   );
 }
 
-async function CatalogCategory({ params }: Props) {
+export default async function CatalogCategoryPage({ params }: Props) {
   const { categoria } = await params;
   if (ENVASE_CATEGORY_SLUGS.includes(categoria as (typeof ENVASE_CATEGORY_SLUGS)[number])) notFound();
 
@@ -62,13 +62,9 @@ async function CatalogCategory({ params }: Props) {
   const present = catalog.products.some((product) => product.categoria_slug === categoria);
   if (!known && !present) notFound();
 
-  return <CatalogBrowser products={catalog.products} category={categoria} />;
-}
-
-export default function CatalogCategoryPage({ params }: Props) {
   return (
     <Suspense fallback={<CatalogFallback />}>
-      <CatalogCategory params={params} />
+      <CatalogBrowser products={catalog.products} category={categoria} />
     </Suspense>
   );
 }

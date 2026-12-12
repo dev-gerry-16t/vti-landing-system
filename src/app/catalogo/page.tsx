@@ -21,7 +21,7 @@ function CatalogFallback() {
   );
 }
 
-async function CatalogIndex() {
+export default async function CatalogIndexPage() {
   const catalog = await getCatalogProducts();
   if (catalog.status === "missing") {
     return (
@@ -40,13 +40,9 @@ async function CatalogIndex() {
     );
   }
 
-  return <CatalogBrowser products={catalog.products} category="" />;
-}
-
-export default function CatalogIndexPage() {
   return (
     <Suspense fallback={<CatalogFallback />}>
-      <CatalogIndex />
+      <CatalogBrowser products={catalog.products} category="" />
     </Suspense>
   );
 }

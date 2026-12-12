@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function CatalogSku({ params }: Props) {
+export default async function CatalogSkuPage({ params }: Props) {
   const loaded = await loadSku(params);
   if (loaded.status === "redirect") permanentRedirect(loaded.href);
   if (loaded.status === "missing") notFound();
@@ -111,19 +111,13 @@ async function CatalogSku({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <CatalogBrowser
-        products={loaded.catalog.products}
-        category={loaded.product.categoria_slug}
-        openedSku={loaded.variant.sku}
-      />
+      <Suspense fallback={<CatalogFallback />}>
+        <CatalogBrowser
+          products={loaded.catalog.products}
+          category={loaded.product.categoria_slug}
+          openedSku={loaded.variant.sku}
+        />
+      </Suspense>
     </>
-  );
-}
-
-export default function CatalogSkuPage({ params }: Props) {
-  return (
-    <Suspense fallback={<CatalogFallback />}>
-      <CatalogSku params={params} />
-    </Suspense>
   );
 }

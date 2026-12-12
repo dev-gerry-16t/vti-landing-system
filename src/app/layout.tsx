@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Montserrat, Open_Sans } from "next/font/google";
 
-import { AnnouncementBar, Navbar, NavbarFallback } from "@/components/landing/Header";
+import { AnnouncementBar, Navbar } from "@/components/landing/Header";
 import { Footer, WhatsAppFab } from "@/components/landing/Footer";
 
 import "./globals.css";
@@ -31,9 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es-MX" className={`${montserrat.variable} ${openSans.variable}`}>
       <body className="min-h-full">
         <AnnouncementBar />
-        <Suspense fallback={<NavbarFallback />}>
-          <Navbar />
-        </Suspense>
+        <Navbar />
         {children}
         <Footer />
         <WhatsAppFab />

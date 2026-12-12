@@ -1,0 +1,216 @@
+[
+  {
+    "slug": "212",
+    "nombre": "212",
+    "linea": "Esencias",
+    "categoria": "Esencias hidrosolubles",
+    "categoria_slug": "esencias-hidrosolubles",
+    "clave": "591",
+    "tipo": "Líquido",
+    "id": "ESH-001",
+    "variantes": [
+      {
+        "sku": "ESH-001-LT1",
+        "presentacion": "Litro",
+        "unidad": "Lt",
+        "contenido": 1.0,
+        "precio": 240.0,
+        "precio_por_unidad": 240.0,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": false
+      }
+    ],
+    "precio_desde": 240.0
+  },
+  {
+    "slug": "alaska",
+    "nombre": "Alaska",
+    "linea": "Esencias",
+    "categoria": "Esencias hidrosolubles",
+    "categoria_slug": "esencias-hidrosolubles",
+    "clave": "008",
+    "tipo": "Líquido",
+    "id": "ESH-010",
+    "variantes": [
+      {
+        "sku": "ESH-010-LT1",
+        "presentacion": "Litro",
+        "unidad": "Lt",
+        "contenido": 1.0,
+        "precio": 260.0,
+        "precio_por_unidad": 260.0,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": false
+      }
+    ],
+    "precio_desde": 260.0
+  },
+  {
+    "slug": "bambu",
+    "nombre": "Bambú",
+    "linea": "Esencias",
+    "categoria": "Esencias hidrosolubles",
+    "categoria_slug": "esencias-hidrosolubles",
+    "clave": "462-1",
+    "tipo": "Líquido",
+    "id": "ESH-024",
+    "variantes": [
+      {
+        "sku": "ESH-024-LT1",
+        "presentacion": "Litro",
+        "unidad": "Lt",
+        "contenido": 1.0,
+        "precio": 225.0,
+        "precio_por_unidad": 225.0,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": false
+      }
+    ],
+    "precio_desde": 225.0
+  },
+  {
+    "slug": "lavanda",
+    "nombre": "Lavanda",
+    "linea": "Esencias",
+    "categoria": "Esencias hidrosolubles",
+    "categoria_slug": "esencias-hidrosolubles",
+    "clave": "182",
+    "tipo": "Líquido",
+    "id": "ESH-109",
+    "variantes": [
+      {
+        "sku": "ESH-109-LT1",
+        "presentacion": "Litro",
+        "unidad": "Lt",
+        "contenido": 1.0,
+        "precio": 225.0,
+        "precio_por_unidad": 225.0,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": false
+      }
+    ],
+    "precio_desde": 225.0
+  },
+  {
+    "slug": "azul",
+    "nombre": "Azul",
+    "linea": "Colorantes",
+    "categoria": "Colores en polvo",
+    "categoria_slug": "colorantes",
+    "clave": "",
+    "tipo": "Polvo",
+    "id": "COL-003",
+    "variantes": [
+      {
+        "sku": "COL-003-KG1",
+        "presentacion": "Kilo",
+        "unidad": "Kg",
+        "contenido": 1.0,
+        "precio": 290.0,
+        "precio_por_unidad": 290.0,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": false
+      }
+    ],
+    "precio_desde": 290.0
+  },
+  {
+    "slug": "envase-alcoholera-1-lt",
+    "nombre": "Envase Alcoholera 1 Lt",
+    "linea": "Envases",
+    "categoria": "Cubetas y botellas",
+    "categoria_slug": "cubetas-y-botellas",
+    "clave": "",
+    "tipo": "Envase",
+    "id": "ENV-002",
+    "variantes": [
+      {
+        "sku": "ENV-002-PZA",
+        "presentacion": "Pieza",
+        "unidad": "Lt",
+        "contenido": 1.0,
+        "precio": 10.0,
+        "precio_por_unidad": null,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": true
+      }
+    ],
+    "precio_desde": 10.0
+  },
+  {
+    "slug": "adbs-96-lineal",
+    "nombre": "ADBS 96% Lineal",
+    "linea": "Materia prima",
+    "categoria": "Tensoactivos y emulsificantes",
+    "categoria_slug": "tensoactivos-y-emulsificantes",
+    "clave": "",
+    "tipo": "Líquido",
+    "id": "MP-001",
+    "variantes": [
+      {
+        "sku": "MP-001-LT1",
+        "presentacion": "Litro",
+        "unidad": "Lt",
+        "contenido": 1.0,
+        "precio": 94.0,
+        "precio_por_unidad": 94.0,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": true
+      },
+      {
+        "sku": "MP-001-TAM220",
+        "presentacion": "Tambo",
+        "unidad": "Kg",
+        "contenido": 220.0,
+        "precio": 17600.0,
+        "precio_por_unidad": 80.0,
+        "mayoreo": true,
+        "envase_a_cambio": true,
+        "precio_antes_de_iva": true
+      }
+    ],
+    "precio_desde": 94.0
+  },
+  {
+    "slug": "lauril-less-28",
+    "nombre": "Lauril Less 28%",
+    "linea": "Materia prima",
+    "categoria": "Tensoactivos y emulsificantes",
+    "categoria_slug": "tensoactivos-y-emulsificantes",
+    "clave": "",
+    "tipo": "Líquido",
+    "id": "MP-025",
+    "variantes": [
+      {
+        "sku": "MP-025-LT1",
+        "presentacion": "Litro",
+        "unidad": "Lt",
+        "contenido": 1.0,
+        "precio": 25.0,
+        "precio_por_unidad": 25.0,
+        "mayoreo": false,
+        "envase_a_cambio": false,
+        "precio_antes_de_iva": true
+      },
+      {
+        "sku": "MP-025-TAM200",
+        "presentacion": "Tambo",
+        "unidad": "Lt",
+        "contenido": 200.0,
+        "precio": 4400.0,
+        "precio_por_unidad": 22.0,
+        "mayoreo": true,
+        "envase_a_cambio": true,
+        "precio_antes_de_iva": true
+      }
+    ],
+    "precio_desde": 25.0
+  }
+]

@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
+import { CatalogStatus } from "@/components/catalog/CatalogStatus";
+import { Isotipo } from "@/components/brand/Isotipo";
+import { getCatalogProducts } from "@/lib/catalog-data";
+
+export const metadata: Metadata = {
+  title: "Catálogo | VALMARTI · Soluciones Químicas",
+  description:
+    "Explora esencias, colorantes y materia prima. Busca por nombre o clave y cotiza por WhatsApp.",
+};
+
+function CatalogFallback() {
+  return (
+    <div role="status" className="flex min-h-96 items-center justify-center gap-3 text-sm text-muted-foreground">
+      <Isotipo className="size-8 animate-pulse text-accent" />
+      Cargando catálogo…
+    </div>
+  );
+}
+
+export default async function CatalogIndexPage() {
+  const catalog = await getCatalogProducts();
+  if (catalog.status === "missing") {
+    return (
+      <CatalogStatus
+        title="El catálogo no está conectado."
+        text="Faltan los datos de conexión para mostrar las presentaciones publicadas."
+      />
+    );
+  }
+  if (catalog.status === "error") {
+    return (
+      <CatalogStatus
+        title="No se pudo cargar el catálogo."
+        text="Inténtalo de nuevo en un momento, o pregúntanos por WhatsApp."
+      />
+    );
+  }
+
+  return (
+    <Suspense fallback={<CatalogFallback />}>
+      <CatalogBrowser products={catalog.products} category="" />
+    </Suspense>
+  );
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -34,6 +34,8 @@ import {
   type Variant,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+
+const SEARCH_DELAY_MS = 300;
 import { CatalogFilters } from "./CatalogFilters";
 import { ProductCard } from "./ProductCard";
 import { ProductDetail } from "./ProductDetail";
@@ -125,6 +127,70 @@ export function CatalogPage({
     : undefined;
   const lineCount = (name: string) => products.filter((p) => p.linea === name).length;
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draftQuery, setDraftQuery] = useState(search.q);
+  const draftQueryRef = useRef(search.q);
+  const committedQueryRef = useRef(search.q);
+  const searchTimerRef = useRef<number | null>(null);
+  const pendingWritesRef = useRef<string[]>([]);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  draftQueryRef.current = draftQuery;
+
+  useEffect(() => {
+    const pending = pendingWritesRef.current;
+    const writtenAt = pending.indexOf(search.q);
+    if (writtenAt >= 0) {
+      pendingWritesRef.current = pending.slice(writtenAt + 1);
+      committedQueryRef.current = search.q;
+      return;
+    }
+    if (search.q === committedQueryRef.current) return;
+    committedQueryRef.current = search.q;
+    draftQueryRef.current = search.q;
+    setDraftQuery(search.q);
+  }, [search.q]);
+
+  useEffect(
+    () => () => {
+      if (searchTimerRef.current !== null) window.clearTimeout(searchTimerRef.current);
+    },
+    [],
+  );
+
+  const commitQuery = (value: string) => {
+    committedQueryRef.current = value;
+    pendingWritesRef.current.push(value);
+    onChangeRef.current({ q: value });
+  };
+
+  const changeQuery = (value: string) => {
+    draftQueryRef.current = value;
+    setDraftQuery(value);
+    if (searchTimerRef.current !== null) window.clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = window.setTimeout(() => {
+      searchTimerRef.current = null;
+      commitQuery(value);
+    }, SEARCH_DELAY_MS);
+  };
+
+  const changeFilters = (patch: Partial<CatalogSearch>, clearCategory?: boolean) => {
+    if (patch.q !== undefined) {
+      if (searchTimerRef.current !== null) window.clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+      draftQueryRef.current = patch.q;
+      setDraftQuery(patch.q);
+      commitQuery(patch.q);
+      return;
+    }
+    if (searchTimerRef.current !== null) {
+      window.clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+      committedQueryRef.current = draftQueryRef.current;
+      onChange({ ...patch, q: draftQueryRef.current }, clearCategory);
+      return;
+    }
+    onChange(patch, clearCategory);
+  };
   const [activeSku, setActiveSku] = useState(openedSku);
   const [seenSku, setSeenSku] = useState(openedSku);
   if (seenSku !== openedSku) {
@@ -157,7 +223,7 @@ export function CatalogPage({
   const prices = products.flatMap((p) => p.variantes.map((v) => v.precio));
   const maxPrice = Math.ceil(prices.length ? Math.max(...prices) : 0);
   const active = [
-    { field: "q", value: search.q, label: `Búsqueda: ${search.q}` },
+    { field: "q", value: draftQuery, label: `Búsqueda: ${draftQuery}` },
     { field: "line", value: search.line, label: search.line },
     {
       field: "sale",
@@ -232,7 +298,7 @@ export function CatalogPage({
             <button
               key={line.name}
               aria-pressed={search.line === line.name}
-              onClick={() => onChange({ line: search.line === line.name ? "" : line.name }, true)}
+              onClick={() => changeFilters({ line: search.line === line.name ? "" : line.name }, true)}
               className={cn(
                 "flex min-w-44 shrink-0 items-center gap-3 rounded-2xl border px-4 py-4 text-left transition-colors sm:min-w-0",
                 search.line === line.name
@@ -257,7 +323,7 @@ export function CatalogPage({
                 search={search}
                 category={category}
                 products={products}
-                onChange={onChange}
+                onChange={changeFilters}
                 maxPrice={maxPrice}
               />
             </div>
@@ -269,8 +335,8 @@ export function CatalogPage({
                 type="search"
                 aria-label="Buscar productos por nombre o clave"
                 placeholder={catalogCopy.search}
-                value={search.q}
-                onChange={(e) => onChange({ q: e.target.value })}
+                value={draftQuery}
+                onChange={(e) => changeQuery(e.target.value)}
                 className="min-h-14 w-full rounded-full border border-input bg-background pl-12 pr-4 text-sm text-foreground outline-ring placeholder:text-muted-foreground"
               />
             </div>
@@ -294,7 +360,7 @@ export function CatalogPage({
                       search={search}
                       category={category}
                       products={products}
-                      onChange={onChange}
+                      onChange={changeFilters}
                       maxPrice={maxPrice}
                       onClose={() => setFiltersOpen(false)}
                     />
@@ -312,7 +378,7 @@ export function CatalogPage({
                 <select
                   id="catalog-sort"
                   value={catalogSorts.some((s) => s.value === search.sort) ? search.sort : "featured"}
-                  onChange={(e) => onChange({ sort: e.target.value })}
+                  onChange={(e) => changeFilters({ sort: e.target.value })}
                   className="min-h-11 max-w-44 rounded-full border border-input bg-background px-3 text-[11px] text-primary sm:max-w-none"
                 >
                   {catalogSorts.map((item) => (
@@ -330,7 +396,7 @@ export function CatalogPage({
                       key={item.value}
                       aria-label={item.label}
                       aria-pressed={(search.view === "list" ? "list" : "grid") === item.value}
-                      onClick={() => onChange({ view: item.value })}
+                      onClick={() => changeFilters({ view: item.value })}
                       className={cn(
                         "flex size-9 items-center justify-center rounded-full",
                         (search.view === "list" ? "list" : "grid") === item.value
@@ -372,7 +438,7 @@ export function CatalogPage({
                     <button
                       key={item.field}
                       aria-label={`Quitar filtro ${item.label}`}
-                      onClick={() => onChange({ [item.field]: "" })}
+                      onClick={() => changeFilters({ [item.field]: "" })}
                       className="flex min-h-9 items-center gap-2 rounded-full bg-mist px-3 text-[11px] text-primary"
                     >
                       {item.label}
@@ -445,7 +511,7 @@ export function CatalogPage({
                 </p>
                 {limit < results.length && (
                   <button
-                    onClick={() => onChange({ limit: limit + 24 })}
+                    onClick={() => changeFilters({ limit: limit + 24 })}
                     className="mt-4 inline-flex min-h-12 items-center gap-3 rounded-full border border-primary px-7 font-display text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                   >
                     Cargar más productos

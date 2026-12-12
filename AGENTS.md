@@ -1,3 +1,18 @@
+# Landing VALMARTI
+
+Sitio público en Next.js (App Router), TypeScript y Tailwind. Adapta el diseño de `vti-disenobase-design`.
+
+## Reglas
+
+- El número de WhatsApp, el teléfono y el armado de mensajes viven solo en `src/config/site.ts`. Toda cotización pasa por `quoteUrl()`.
+- Los textos y listas de la landing (categorías, aromas, preguntas, pasos, testimonios) viven en `src/data/`. Los componentes solo los muestran.
+- Los colores de marca son tokens en `src/app/globals.css`. El texto sobre naranja usa `primary-deep`; el naranja pequeño usa `accent-ink`.
+- Los logos se muestran con `<img>` y no se recolorean. El motivo de esfera de puntos usa `Isotipo` o `DotSphere`.
+- La navegación, el pie y el botón de WhatsApp viven en el layout raíz. El catálogo usa el encabezado compacto.
+- El catálogo lee `product_knowledge` en el servidor, con la llave anónima. Cada tarjeta es un SKU publicado. La línea Envases no se muestra. Los filtros, la búsqueda, el orden, la vista y el lote viven en la URL. Un SKU abre en `/catalogo/{categoría}/{sku}/{slug}`, con el slug guardado de ese SKU. La ficha se muestra en la página, debajo del encabezado azul y de las etiquetas de filtro y arriba de la cuadrícula, no en un modal, para que su contenido llegue en el HTML del servidor; muestra las demás presentaciones del mismo producto. Una etiqueta con el nombre del producto, junto a las de filtro, cierra la ficha. Los links a un SKU llevan los filtros de la URL, y cambiar un filtro con la ficha abierta solo cambia la cuadrícula. Cambiar de presentación actualiza esa dirección en el navegador, sin volver a cargar la ficha. La dirección canónica del SKU no lleva filtros. Debajo del precio, la guía publicada se abre en Qué es, Para qué sirve, Cómo se usa y Cómo se vende. Dosis, precauciones y rendimiento no se muestran.
+- Elegir una presentación abre una cotización por WhatsApp. El carrito y el checkout quedan para una fase posterior.
+- El panel de administración de demostración no forma parte de este sitio. La administración real es el backoffice.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

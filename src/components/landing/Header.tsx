@@ -52,6 +52,17 @@ function useActiveSection(ids: readonly string[], compact: boolean) {
 
 const sectionIds = navLinks.map((l) => l.id);
 
+export function NavbarFallback() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-transparent bg-background">
+      <Container className="flex h-[80px] max-w-[1440px] items-center lg:px-12">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/valmarti-isotipo-naranja.svg" alt="VALMARTI" width={44} height={44} className="size-11" />
+      </Container>
+    </header>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const compact = pathname.startsWith("/catalogo");

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import {
@@ -12,6 +13,7 @@ import {
 import { quoteUrl } from "@/config/site";
 import { aromas } from "@/data/aromas";
 import { categories, type Category } from "@/data/categories";
+import { catalogHref } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { Container, Cta, Reveal, SectionHeading, WhatsAppIcon } from "./primitives";
@@ -44,22 +46,20 @@ function Chips({ category }: { category: Category }) {
   );
 }
 
-function QuoteLink({ name }: { name: string }) {
+function CatalogLink({ name, slug }: { name: string; slug: string }) {
   return (
-    <a
-      href={quoteUrl(name)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Cotizar ${name} por WhatsApp`}
+    <Link
+      href={catalogHref(slug)}
+      aria-label={`Ver ${name} en el catálogo`}
       className="mt-6 inline-flex min-h-11 items-center gap-1.5 font-display text-sm font-semibold text-primary underline-offset-4 hover:underline"
     >
-      Cotizar
+      Ver catálogo
       <ArrowRight
         className="size-4 text-accent transition-transform group-hover:translate-x-1"
         strokeWidth={2}
         aria-hidden="true"
       />
-    </a>
+    </Link>
   );
 }
 
@@ -93,7 +93,7 @@ function CategoryCard({ category }: { category: Category }) {
         <p className="mt-2 text-base text-muted-foreground">{category.description}</p>
         <Chips category={category} />
         <div className="mt-auto">
-          <QuoteLink name={category.name} />
+          <CatalogLink name={category.name} slug={category.catalogSlug} />
         </div>
       </div>
       {featured ? (

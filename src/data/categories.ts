@@ -15,6 +15,8 @@ import {
 
 export type Category = {
   id: string;
+  /** Categoría del catálogo a la que lleva "Ver catálogo" (slug de `catalogCategories`). */
+  catalogSlug: string;
   name: string;
   description: string;
   examples: string[];
@@ -39,6 +41,7 @@ export const colorantSwatches = [
 export const categories: Category[] = [
   {
     id: "esencias-hidrosolubles",
+    catalogSlug: "esencias-hidrosolubles",
     name: "Esencias hidrosolubles",
     description: "Más de 180 aromas por litro para detergentes, suavizantes y multiusos.",
     examples: ["Lavanda", "Bambú", "Brisa Marina", "Coco", "Canela"],
@@ -52,6 +55,7 @@ export const categories: Category[] = [
   },
   {
     id: "esencias-corazon",
+    catalogSlug: "esencias-corazon",
     name: "Esencias corazón",
     description: "Fragancias concentradas de alto rendimiento.",
     examples: ["Vainilla", "Almendras", "Cítricos", "Jazmín"],
@@ -59,6 +63,7 @@ export const categories: Category[] = [
   },
   {
     id: "perlas-aromaticas",
+    catalogSlug: "perlas-aromaticas",
     name: "Perlas aromáticas",
     description: "Perlas de aroma para ropa.",
     examples: ["Fresca Lavanda", "Limón", "Manzana Verde"],
@@ -66,6 +71,7 @@ export const categories: Category[] = [
   },
   {
     id: "colorantes-en-polvo",
+    catalogSlug: "colores-en-polvo",
     name: "Colorantes en polvo",
     description: "12 tonos industriales por kilo.",
     examples: colorantSwatches.map((s) => s.name),
@@ -80,6 +86,7 @@ export const categories: Category[] = [
   },
   {
     id: "suavizantes-de-telas",
+    catalogSlug: "suavizantes-y-acondicionadores",
     name: "Suavizantes de telas",
     description: "Bases y activos para formular suavizante.",
     examples: ["Polímero para suavizante", "Quartamin 60 (Q60)", "Suavipasta Premium", "Emulsión de Silicón"],
@@ -87,6 +94,7 @@ export const categories: Category[] = [
   },
   {
     id: "tensoactivos-y-bases",
+    catalogSlug: "tensoactivos-y-emulsificantes",
     name: "Tensoactivos y bases",
     description: "La base limpiadora de tus fórmulas.",
     examples: ["Lauril Less 28 %", "Lauril N70", "ADBS 96 % Lineal", "Betaína", "Amida de Coco", "Óxido de Amina"],
@@ -94,6 +102,7 @@ export const categories: Category[] = [
   },
   {
     id: "espesantes-y-aditivos",
+    catalogSlug: "espesantes-y-estabilizantes",
     name: "Espesantes y aditivos",
     description: "Textura, estabilidad y acabado.",
     examples: [
@@ -109,6 +118,7 @@ export const categories: Category[] = [
   },
   {
     id: "solventes-y-alcoholes",
+    catalogSlug: "solventes-y-alcoholes",
     name: "Solventes y alcoholes",
     description: "Solventes para limpieza y desinfección.",
     examples: [
@@ -122,6 +132,7 @@ export const categories: Category[] = [
   },
   {
     id: "blanqueadores-y-alcalis",
+    catalogSlug: "alcalinos-cloro-y-oxidantes",
     name: "Blanqueadores y álcalis",
     description: "Blanqueo, desmanchado y limpieza pesada.",
     examples: [
@@ -136,6 +147,7 @@ export const categories: Category[] = [
   },
   {
     id: "quimicos-para-alberca",
+    catalogSlug: "alcalinos-cloro-y-oxidantes",
     name: "Químicos para alberca",
     description: "Mantenimiento y desinfección del agua.",
     examples: ['Pastillas de Ácido Tricloro 1" y 3"', "Hipoclorito de Sodio"],
@@ -143,6 +155,7 @@ export const categories: Category[] = [
   },
   {
     id: "jabones-y-detergentes-en-polvo",
+    catalogSlug: "detergentes-en-polvo",
     name: "Jabones y detergentes en polvo",
     description: "Polvos listos para envasar o formular.",
     examples: ["Jabón quitamanchas tipo oxígeno activo", "Jabón quitamanchas en polvo", "Jabón Potásico"],

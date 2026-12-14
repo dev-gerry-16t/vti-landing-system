@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-MX" className={`${montserrat.variable} ${openSans.variable}`}>
+    <html lang="es-MX" data-scroll-behavior="smooth" className={`${montserrat.variable} ${openSans.variable}`}>
       <body className="min-h-full">
         <AnnouncementBar />
         <Suspense fallback={<NavbarFallback />}>

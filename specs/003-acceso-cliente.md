@@ -10,7 +10,8 @@ El cliente entra a su cuenta sin contraseña: con su correo y un código o un en
 - `@supabase/ssr`, con el mismo patrón de `vti-backoffice-system`: cliente de navegador, cliente de servidor y `proxy.ts`, que solo cubre `/cliente`, `/auth/callback` y `/auth/confirm`.
 - `/cliente/entrar`:
   - **Correo:** se escribe el correo y la página llama a la Edge Function `access-code` (spec 035 de la base) con el token de Turnstile. Esa función pide el código a Auth sin que Auth mande correo y lo envía por Microservicios con la plantilla `vti-acceso-v1` (`Valmarti/Correos/acceso.html`). El cliente escribe el código y la página lo valida con `verifyOtp({ email, token, type: "email" })`. El mismo correo trae el enlace mágico a `/auth/confirm`. La landing no llama a `signInWithOtp`.
-  - «Continuar con Google».
+  - «Continuar con Google»: botón oficial de Google Identity Services (`GoogleButton.tsx`, ventana emergente). Google entrega el token a la página y `signInWithIdToken` (con nonce) abre la sesión en Supabase. No hay redirección, así que no depende de las Redirect URLs ni puede caer en la Site URL del backoffice, y Google muestra el dominio de la landing. Si el script de Google no carga, queda el botón de redirección de Supabase (`signInWithOAuth` y `/auth/callback`).
+  - Configuración: `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; en Google Cloud, los orígenes de la landing en «Authorized JavaScript origins»; en Supabase, el mismo Client ID en el proveedor Google.
   - Turnstile protege el envío de códigos; lo valida `access-code`. El captcha de Supabase Auth no se activa, para no romper el login del backoffice.
   - `?correo=` en `/cliente/entrar` llena el correo (lo usa el botón «Entrar a mi cuenta» del correo de la cotización).
 - La primera vez que alguien entra, se le crea la cuenta: no hay registro aparte.

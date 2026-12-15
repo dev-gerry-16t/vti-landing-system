@@ -11,7 +11,10 @@ import { createClient } from "@/lib/supabase/client";
 import { publicSupabaseEnv } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 
+import { GoogleButton } from "./GoogleButton";
 import { Turnstile } from "./Turnstile";
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 const primaryClass =
   "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 font-display text-sm font-semibold text-primary-deep transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -67,6 +70,8 @@ export function SignIn() {
   const [busy, setBusy] = useState<"code" | "verify" | "google" | null>(null);
   const [error, setError] = useState<string | null>(notice ?? null);
   const [canResend, setCanResend] = useState(false);
+  // Si el botón directo de Google no carga, queda el de redirección de Supabase.
+  const [googleFallback, setGoogleFallback] = useState(!GOOGLE_CLIENT_ID);
 
   // Next guarda la página al navegar (Activity): sin esto, al cerrar sesión y volver
   // aparecería el código anterior. Se limpia al entrar.
@@ -137,6 +142,31 @@ export function SignIn() {
     router.refresh();
   }
 
+  // Botón directo de Google: el token llega a la página y Supabase lo valida. Sin redirecciones.
+  const onGoogleCredential = useCallback(
+    async (credential: string, nonce: string) => {
+      const supabase = createClient();
+      if (!supabase) {
+        setError("La página no está configurada para entrar. Escríbenos por WhatsApp.");
+        return;
+      }
+      setError(null);
+      setBusy("google");
+      const { error: idError } = await supabase.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
+      if (idError) {
+        setBusy(null);
+        setError(notices.google);
+        return;
+      }
+      resetForm();
+      router.replace(next);
+      router.refresh();
+    },
+    [next, router],
+  );
+  const onGoogleUnavailable = useCallback(() => setGoogleFallback(true), []);
+
+  /** Respaldo: redirección de Supabase, si el script de Google no carga. */
   async function onGoogle() {
     const supabase = createClient();
     if (!supabase) {
@@ -194,15 +224,30 @@ export function SignIn() {
                 Si es tu primera vez, la cuenta se crea sola. No necesitas contraseña.
               </p>
 
-              <button
-                type="button"
-                onClick={onGoogle}
-                disabled={busy !== null}
-                className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-border bg-white px-6 font-display text-sm font-semibold text-foreground transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
-              >
-                {busy === "google" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <GoogleIcon className="size-5" />}
-                Continuar con Google
-              </button>
+              {!googleFallback && GOOGLE_CLIENT_ID ? (
+                <div className="relative mt-6">
+                  <GoogleButton
+                    clientId={GOOGLE_CLIENT_ID}
+                    onCredential={onGoogleCredential}
+                    onUnavailable={onGoogleUnavailable}
+                  />
+                  {busy === "google" && (
+                    <div className="absolute inset-0 flex items-center justify-center rounded-full bg-white/80">
+                      <Loader2 className="size-5 animate-spin text-primary" aria-label="Entrando con Google" />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onGoogle}
+                  disabled={busy !== null}
+                  className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-border bg-white px-6 font-display text-sm font-semibold text-foreground transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+                >
+                  {busy === "google" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <GoogleIcon className="size-5" />}
+                  Continuar con Google
+                </button>
+              )}
 
               <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="h-px flex-1 bg-border" />o con tu correo<span className="h-px flex-1 bg-border" />

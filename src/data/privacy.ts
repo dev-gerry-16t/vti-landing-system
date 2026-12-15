@@ -141,7 +141,7 @@ export const privacySections: PrivacySection[] = [
         p: "Este sitio no usa cookies propias de publicidad ni herramientas de analítica. Guarda en tu navegador los productos de tu carrito, hasta que los quites, y la conversación del chat mientras la pestaña está abierta. Esos datos no salen de tu equipo hasta que solicitas una cotización.",
       },
       {
-        p: "Si entras a tu cuenta, guardamos una cookie de sesión para que no tengas que entrar en cada página. Se borra al cerrar sesión. Los formularios para entrar y para cotizar usan Cloudflare Turnstile, que revisa señales técnicas de tu navegador para distinguir a una persona de un robot, sin mostrarte publicidad.",
+        p: "Si entras a tu cuenta, guardamos una cookie de sesión para que no tengas que entrar en cada página. Se borra al cerrar sesión. Los formularios para entrar y para cotizar usan Cloudflare Turnstile, que revisa señales técnicas de tu navegador para distinguir a una persona de un robot, sin mostrarte publicidad. La pantalla para entrar carga el botón oficial de Google, que puede usar sus propias cookies y se rige por el aviso de privacidad de Google.",
       },
       {
         p: "La sección Sucursal muestra un mapa de Google Maps, y el sitio tiene enlaces a WhatsApp, Facebook, Instagram y TikTok. Esos servicios pueden usar sus propias cookies cuando cargas el mapa o abres sus enlaces, y se rigen por sus propios avisos de privacidad.",

@@ -11,6 +11,7 @@ import { cart, useCart } from "@/lib/cart-store";
 import { catalogHref, money } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
+import { CartAccount } from "./CartAccount";
 import { QuoteRequestDialog } from "./QuoteRequestDialog";
 
 const actionClass =
@@ -260,6 +261,7 @@ export function CartPage() {
           </section>
 
           <aside className="min-w-0 lg:sticky lg:top-32">
+            <CartAccount />
             <section aria-labelledby="carrito-resumen" className="rounded-2xl border border-primary/20 bg-background p-6">
               <h2 id="carrito-resumen" className="font-display text-lg font-semibold text-primary">
                 Resumen del carrito

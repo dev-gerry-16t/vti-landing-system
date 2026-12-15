@@ -56,14 +56,25 @@ async function requestCode(email: string, token: string, next: string) {
   }
 }
 
-export function SignIn() {
-  const params = useSearchParams();
+/**
+ * Formulario de acceso (Google o código por correo). Lo usan la página /cliente/entrar y el modal del carrito.
+ * Con `onSignedIn`, al entrar se queda en la página; sin él, va a `next`.
+ */
+export function SignInForm({
+  next,
+  initialEmail = "",
+  notice,
+  onSignedIn,
+}: {
+  next: string;
+  initialEmail?: string;
+  notice?: string;
+  onSignedIn?: () => void;
+}) {
   const router = useRouter();
-  const next = safeNext(params.get("next"));
-  const notice = notices[params.get("aviso") ?? ""];
 
   const [step, setStep] = useState<Step>({ kind: "email" });
-  const [email, setEmail] = useState(params.get("correo") ?? "");
+  const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -83,6 +94,17 @@ export function SignIn() {
     setBusy(null);
     setCanResend(false);
     setResetKey((k) => k + 1);
+  }
+
+  // La sesión ya está en las cookies: el servidor la lee al pedir la siguiente página.
+  function finish() {
+    resetForm();
+    if (onSignedIn) {
+      onSignedIn();
+      return;
+    }
+    router.replace(next);
+    router.refresh();
   }
 
   const onToken = useCallback((value: string | null) => setToken(value), []);
@@ -136,10 +158,7 @@ export function SignIn() {
       setError("El código no es correcto o ya venció. Revísalo o pide uno nuevo.");
       return;
     }
-    // La sesión ya está en las cookies: el servidor la lee al pedir la siguiente página.
-    resetForm();
-    router.replace(next);
-    router.refresh();
+    finish();
   }
 
   // Botón directo de Google: el token llega a la página y Supabase lo valida. Sin redirecciones.
@@ -158,11 +177,10 @@ export function SignIn() {
         setError(notices.google);
         return;
       }
-      resetForm();
-      router.replace(next);
-      router.refresh();
+      finish();
     },
-    [next, router],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [next, onSignedIn],
   );
   const onGoogleUnavailable = useCallback(() => setGoogleFallback(true), []);
 
@@ -188,6 +206,142 @@ export function SignIn() {
     }
   }
 
+  return (
+    <>
+      {step.kind === "email" ? (
+        <>
+          <h2 className="font-display text-2xl font-bold text-primary">Entra a tu cuenta</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Si es tu primera vez, la cuenta se crea sola. No necesitas contraseña.
+          </p>
+
+          {!googleFallback && GOOGLE_CLIENT_ID ? (
+            <div className="relative mt-6">
+              <GoogleButton
+                clientId={GOOGLE_CLIENT_ID}
+                onCredential={onGoogleCredential}
+                onUnavailable={onGoogleUnavailable}
+              />
+              {busy === "google" && (
+                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-white/80">
+                  <Loader2 className="size-5 animate-spin text-primary" aria-label="Entrando con Google" />
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onGoogle}
+              disabled={busy !== null}
+              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-border bg-white px-6 font-display text-sm font-semibold text-foreground transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+            >
+              {busy === "google" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <GoogleIcon className="size-5" />}
+              Continuar con Google
+            </button>
+          )}
+
+          <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />o con tu correo<span className="h-px flex-1 bg-border" />
+          </div>
+
+          <form onSubmit={onEmail} noValidate className="space-y-4">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-foreground">Correo electrónico</span>
+              <input
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="tucorreo@ejemplo.com"
+                className={fieldClass}
+              />
+            </label>
+            <Turnstile action="acceso" onToken={onToken} resetKey={resetKey} />
+            <button type="submit" disabled={busy !== null || !captchaReady} className={primaryClass}>
+              {busy === "code" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Mail className="size-5" aria-hidden="true" />}
+              Enviarme el código
+            </button>
+          </form>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setStep({ kind: "email" });
+              setError(null);
+            }}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Usar otro correo
+          </button>
+          <h2 className="mt-4 font-display text-2xl font-bold text-primary">Revisa tu correo</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Enviamos un código a <strong className="text-foreground">{step.email}</strong>. Vence en {step.minutes}{" "}
+            minutos. También puedes entrar con el botón del correo.
+          </p>
+
+          <form onSubmit={onCode} noValidate className="mt-6 space-y-4">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-foreground">Código de acceso</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                maxLength={9}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))}
+                placeholder="000000"
+                className={cn(fieldClass, "text-center font-display text-2xl font-bold tracking-[0.4em]")}
+              />
+            </label>
+            <button type="submit" disabled={busy !== null} className={primaryClass}>
+              {busy === "verify" && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
+              Entrar
+            </button>
+          </form>
+
+          <div className="mt-5 text-center text-sm text-muted-foreground">
+            ¿No llegó? Revisa tu carpeta de spam o{" "}
+            <button
+              type="button"
+              disabled={busy !== null || !canResend || !captchaReady}
+              onClick={() => sendCode(step.email)}
+              className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
+            >
+              pide otro código
+            </button>
+            .
+          </div>
+          <Turnstile action="acceso" onToken={onToken} resetKey={resetKey} />
+        </>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-5 flex gap-2 rounded-xl bg-soft-orange px-4 py-3 text-sm text-accent-ink">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {error}
+        </p>
+      )}
+
+      <p className="mt-6 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
+        Al entrar aceptas el{" "}
+        <Link href="/aviso-de-privacidad" className="font-semibold text-primary hover:underline">
+          aviso de privacidad
+        </Link>
+        . Protegemos este formulario con Cloudflare Turnstile.
+      </p>
+    </>
+  );
+}
+
+/** Página /cliente/entrar: el porqué de la cuenta y el formulario. */
+export function SignIn() {
+  const params = useSearchParams();
   return (
     <main className="bg-mist">
       <div className="mx-auto grid min-h-[calc(100vh-10rem)] w-full max-w-5xl items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_440px] lg:py-20">
@@ -217,133 +371,11 @@ export function SignIn() {
 
         {/* Tarjeta de acceso */}
         <section className="w-full rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-8">
-          {step.kind === "email" ? (
-            <>
-              <h2 className="font-display text-2xl font-bold text-primary">Entra a tu cuenta</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Si es tu primera vez, la cuenta se crea sola. No necesitas contraseña.
-              </p>
-
-              {!googleFallback && GOOGLE_CLIENT_ID ? (
-                <div className="relative mt-6">
-                  <GoogleButton
-                    clientId={GOOGLE_CLIENT_ID}
-                    onCredential={onGoogleCredential}
-                    onUnavailable={onGoogleUnavailable}
-                  />
-                  {busy === "google" && (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-full bg-white/80">
-                      <Loader2 className="size-5 animate-spin text-primary" aria-label="Entrando con Google" />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onGoogle}
-                  disabled={busy !== null}
-                  className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-border bg-white px-6 font-display text-sm font-semibold text-foreground transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
-                >
-                  {busy === "google" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <GoogleIcon className="size-5" />}
-                  Continuar con Google
-                </button>
-              )}
-
-              <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <span className="h-px flex-1 bg-border" />o con tu correo<span className="h-px flex-1 bg-border" />
-              </div>
-
-              <form onSubmit={onEmail} noValidate className="space-y-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-foreground">Correo electrónico</span>
-                  <input
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tucorreo@ejemplo.com"
-                    className={fieldClass}
-                  />
-                </label>
-                <Turnstile action="acceso" onToken={onToken} resetKey={resetKey} />
-                <button type="submit" disabled={busy !== null || !captchaReady} className={primaryClass}>
-                  {busy === "code" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Mail className="size-5" aria-hidden="true" />}
-                  Enviarme el código
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setStep({ kind: "email" });
-                  setError(null);
-                }}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-              >
-                <ArrowLeft className="size-4" aria-hidden="true" />
-                Usar otro correo
-              </button>
-              <h2 className="mt-4 font-display text-2xl font-bold text-primary">Revisa tu correo</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Enviamos un código a <strong className="text-foreground">{step.email}</strong>. Vence en {step.minutes}{" "}
-                minutos. También puedes entrar con el botón del correo.
-              </p>
-
-              <form onSubmit={onCode} noValidate className="mt-6 space-y-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-foreground">Código de acceso</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    autoFocus
-                    maxLength={9}
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))}
-                    placeholder="000000"
-                    className={cn(fieldClass, "text-center font-display text-2xl font-bold tracking-[0.4em]")}
-                  />
-                </label>
-                <button type="submit" disabled={busy !== null} className={primaryClass}>
-                  {busy === "verify" && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
-                  Entrar
-                </button>
-              </form>
-
-              <div className="mt-5 text-center text-sm text-muted-foreground">
-                ¿No llegó? Revisa tu carpeta de spam o{" "}
-                <button
-                  type="button"
-                  disabled={busy !== null || !canResend || !captchaReady}
-                  onClick={() => sendCode(step.email)}
-                  className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
-                >
-                  pide otro código
-                </button>
-                .
-              </div>
-              <Turnstile action="acceso" onToken={onToken} resetKey={resetKey} />
-            </>
-          )}
-
-          {error && (
-            <p role="alert" className="mt-5 flex gap-2 rounded-xl bg-soft-orange px-4 py-3 text-sm text-accent-ink">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              {error}
-            </p>
-          )}
-
-          <p className="mt-6 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
-            Al entrar aceptas el{" "}
-            <Link href="/aviso-de-privacidad" className="font-semibold text-primary hover:underline">
-              aviso de privacidad
-            </Link>
-            . Protegemos este formulario con Cloudflare Turnstile.
-          </p>
+          <SignInForm
+            next={safeNext(params.get("next"))}
+            initialEmail={params.get("correo") ?? ""}
+            notice={notices[params.get("aviso") ?? ""]}
+          />
         </section>
       </div>
     </main>

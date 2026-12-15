@@ -1,6 +1,6 @@
 # Spec 002 — Cotizar desde el carrito
 
-Estado: implementado (falta la prueba de punta a punta en el navegador)
+Estado: implementado (probado de punta a punta el 15 dic 2026: cotización con sesión, PDF por correo)
 Depende de: spec 001, y de `vti-database-system` specs 034 y 035.
 
 «Solicitar cotización» guarda la cotización en la base y el cliente recibe el PDF en su correo, sin crear contraseña.

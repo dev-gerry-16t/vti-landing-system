@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, ExternalLink, FileText, Loader2, UserRound }
 
 import { EmailSuggestion } from "@/components/account/EmailSuggestion";
 import { GoogleButton } from "@/components/account/GoogleButton";
+import { SpamTip } from "@/components/account/SpamTip";
 import { Turnstile } from "@/components/account/Turnstile";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { CartItem } from "@/lib/cart";
@@ -240,10 +241,11 @@ export function QuoteRequestDialog({
             </DialogDescription>
             <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm text-foreground/80">
               {result.pdf === "enviado"
-                ? `Te enviamos el PDF a ${result.correo}. Puede tardar un par de minutos; revisa también spam.`
+                ? `Te enviamos el PDF a ${result.correo}. Puede tardar un par de minutos.`
                 : `Tu cotización quedó guardada. No pudimos generar el PDF en este momento: un asesor te lo enviará.`}{" "}
               Es válida por 10 días.
             </p>
+            {result.pdf === "enviado" && <SpamTip className="mt-3" />}
             <div className="mt-6 grid gap-3">
               <a href={result.link_cotizacion} target="_blank" rel="noopener noreferrer" className={primaryClass}>
                 <FileText className="size-4" aria-hidden="true" />

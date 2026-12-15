@@ -1,10 +1,11 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { MessageCircle, Send, X } from "lucide-react";
+import { BotMessageSquare, Send, Sparkles, X } from "lucide-react";
 
 import { Isotipo } from "@/components/brand/Isotipo";
 import { site } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 // Chat con Vale, la asesora de n8n. Habla con el webhook del Chat Trigger (modo embebido, con streaming).
 // La conversación vive en sessionStorage: sobrevive a cambiar de página, no a cerrar la pestaña.
@@ -250,7 +251,7 @@ export function ChatAdvisor() {
           if (!state) setState(loadState());
           setOpen((v) => !v);
         }}
-        aria-label={open ? "Cerrar chat con la asesora" : "Abrir chat con la asesora"}
+        aria-label={open ? "Cerrar chat con Vale" : "Abrir chat con Vale, asesora con inteligencia artificial"}
         aria-expanded={open}
         className="group fixed right-4 bottom-22 z-50 flex items-center gap-3 sm:right-6 sm:bottom-24"
       >
@@ -258,10 +259,29 @@ export function ChatAdvisor() {
           role="tooltip"
           className="pointer-events-none hidden rounded-full bg-primary px-4 py-2 font-display text-sm font-medium text-primary-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:block"
         >
-          Chatea con Vale
+          Pregúntale a Vale, asesora con IA
         </span>
-        <span className="flex size-14 items-center justify-center rounded-full bg-accent text-primary-deep shadow-lg transition-transform duration-200 group-hover:scale-105">
-          {open ? <X className="size-7" /> : <MessageCircle className="size-7" />}
+        <span
+          className={cn(
+            "relative isolate flex size-14 items-center justify-center rounded-full bg-accent text-primary-deep shadow-lg transition-transform duration-200 group-hover:scale-105",
+            // Misma onda que WhatsApp, en naranja y a destiempo para que se alternen.
+            !open && "fab-pulse [--fab-pulse-color:var(--accent)] [--fab-pulse-delay:1.2s]",
+          )}
+        >
+          {open ? (
+            <X className="size-7" />
+          ) : (
+            <>
+              <BotMessageSquare className="size-7" strokeWidth={1.8} />
+              <span
+                aria-hidden="true"
+                className="absolute -top-1.5 -right-1.5 flex h-6 items-center gap-0.5 rounded-full border-2 border-background bg-primary pr-1.5 pl-1 font-display text-[10px] font-bold text-primary-foreground"
+              >
+                <Sparkles className="size-3 text-accent" strokeWidth={2.2} />
+                IA
+              </span>
+            </>
+          )}
         </span>
       </button>
     </>

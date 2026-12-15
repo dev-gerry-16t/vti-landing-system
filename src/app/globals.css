@@ -113,9 +113,9 @@
     position: absolute;
     inset: 0;
     border-radius: 9999px;
-    background: var(--whatsapp);
+    background: var(--fab-pulse-color, var(--whatsapp));
     z-index: -1;
-    animation: fab-pulse 2.4s ease-out infinite;
+    animation: fab-pulse 2.4s ease-out var(--fab-pulse-delay, 0s) infinite;
   }
 }
 
@@ -154,12 +154,18 @@
   }
 
   section[id] {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 8.5rem;
+  }
+
+  @media (min-width: 768px) {
+    section[id] {
+      scroll-margin-top: 5.5rem;
+    }
   }
 
   @media (min-width: 1024px) {
     section[id] {
-      scroll-margin-top: 12rem;
+      scroll-margin-top: 8.5rem;
     }
   }
 

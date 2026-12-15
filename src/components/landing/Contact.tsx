@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send } from "lucide-react";
 import type { ReactNode } from "react";
@@ -221,6 +223,13 @@ export function ContactForm() {
               <Send className="size-5" strokeWidth={1.5} aria-hidden="true" />
               Enviar por WhatsApp
             </button>
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              Usamos tus datos para atender tu solicitud. Consulta nuestro{" "}
+              <Link href="/aviso-de-privacidad" className="font-semibold text-primary underline underline-offset-4">
+                aviso de privacidad
+              </Link>
+              .
+            </p>
           </form>
         </Reveal>
       </Container>

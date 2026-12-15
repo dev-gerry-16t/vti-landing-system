@@ -18,6 +18,7 @@ export const navLinks = [
   { id: "mayoreo", label: "Mayoreo" },
   { id: "industrias", label: "Industrias" },
   { id: "como-comprar", label: "Cómo comprar" },
+  { id: "sucursal", label: "Sucursal" },
   { id: "preguntas", label: "Preguntas" },
   { id: "contacto", label: "Contacto" },
 ] as const;
@@ -51,6 +52,13 @@ export const pricingPlans = [
     highlighted: true,
   },
 ];
+
+/** Envase a cambio: como un refresco retornable, si el cliente trae su envase solo paga el producto. */
+export const returnableContainers = {
+  title: "Trae tu envase y paga solo el producto",
+  text: "Si traes tu tambo, olla o porrón a nuestra sucursal, te cobramos solo el producto, sin el envase. Así tu precio baja en cada recompra.",
+  containers: ["Tambos", "Ollas", "Porrones"],
+};
 
 export const industries: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Droplets, title: "Detergentes y suavizantes", text: "Bases, aromas y color para ropa y trastes." },
@@ -110,6 +118,10 @@ export const faqs = [
   {
     q: "¿Hacen envíos a todo México?",
     a: "Sí, distribuimos a nivel nacional. [Tiempos y costos por confirmar].",
+  },
+  {
+    q: "¿Puedo traer mi propio tambo, olla o porrón?",
+    a: "Sí. Si traes tu envase a la sucursal en Av. Acueducto 35, Panorámica, Ecatepec, te cobramos solo el producto y obtienes un precio más bajo.",
   },
   { q: "¿Los precios incluyen IVA?", a: "La materia prima se cotiza antes de IVA." },
   {

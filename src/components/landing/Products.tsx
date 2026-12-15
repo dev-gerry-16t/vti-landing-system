@@ -11,7 +11,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { quoteUrl } from "@/config/site";
-import { aromas } from "@/data/aromas";
+import { aromaHref, aromas } from "@/data/aromas";
 import { categories, type Category } from "@/data/categories";
 import { catalogHref } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -184,7 +184,11 @@ export function Aromas() {
                 key={aroma.name}
                 className="basis-[62%] pl-4 sm:basis-1/3 md:basis-1/4 lg:basis-1/5"
               >
-                <article className="flex h-full flex-col items-center rounded-2xl bg-background p-5 text-center transition-transform duration-300 hover:-translate-y-1">
+                <Link
+                  href={aromaHref(aroma)}
+                  aria-label={`Ver la esencia ${aroma.name} en el catálogo`}
+                  className="group flex h-full flex-col items-center rounded-2xl bg-background p-5 text-center transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-ring"
+                >
                   <span
                     className="size-24 rounded-full"
                     style={{
@@ -193,30 +197,23 @@ export function Aromas() {
                     aria-hidden="true"
                   />
                   <h3 className="mt-4 text-lg font-semibold tracking-tight text-primary">{aroma.name}</h3>
-                  <a
-                    href={quoteUrl(`el aroma ${aroma.name}`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Pedir muestra o cotizar el aroma ${aroma.name}`}
-                    className="mt-3 inline-flex min-h-11 items-center rounded-full border border-primary/30 px-4 font-display text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                  >
-                    Pedir muestra / cotizar
-                  </a>
-                </article>
+                  <span className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/30 px-4 font-display text-xs font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    Ver en catálogo
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </span>
+                </Link>
               </CarouselItem>
             ))}
           </CarouselContent>
         </Carousel>
         <p className="mt-8 max-w-2xl text-base text-foreground">
           ¿Buscas un aroma específico? Tenemos más de 250 entre hidrosolubles y corazón.{" "}
-          <a
-            href={quoteUrl("un aroma específico")}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href={catalogHref(undefined, { line: "Esencias" })}
             className="font-semibold text-primary underline underline-offset-4"
           >
-            Pregúntanos por WhatsApp.
-          </a>
+            Ver todas las esencias en el catálogo.
+          </Link>
         </p>
       </Container>
     </section>

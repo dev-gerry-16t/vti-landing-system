@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Montserrat, Open_Sans } from "next/font/google";
 
 import { AnnouncementBar, Navbar, NavbarFallback } from "@/components/landing/Header";
+import { ChatAdvisor } from "@/components/landing/ChatAdvisor";
 import { Footer, WhatsAppFab } from "@/components/landing/Footer";
 import { site } from "@/config/site";
 import { shareMetadata } from "@/lib/share";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Footer />
         <WhatsAppFab />
+        <ChatAdvisor />
       </body>
     </html>
   );

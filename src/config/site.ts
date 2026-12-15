@@ -14,6 +14,9 @@ export const site = {
   websiteUrl: "https://www.valmarti.com.mx",
   email: "contacto@valmarti.com.mx",
   emailHref: "mailto:contacto@valmarti.com.mx",
+  /** Webhook del chat de Vale, la asesora en n8n (VALMARTI | Asesor comercial). */
+  chatWebhookUrl:
+    "https://sofwebsolutions.app.n8n.cloud/webhook/68670b91-79eb-42dc-8420-6837773d020f/chat",
   // Datos por confirmar con el cliente.
   address: "[dirección por confirmar]",
   socials: "[Facebook, Instagram, TikTok por confirmar]",

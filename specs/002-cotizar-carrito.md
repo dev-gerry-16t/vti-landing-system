@@ -39,7 +39,8 @@ Que pedir una cotización tome un solo paso. La persona deja nombre, WhatsApp y 
 ## Pendiente para pasar a listo
 
 - Base 034 y 035 implementadas en `valmarti-test`.
-- Llave de Turnstile, credenciales de Google y la plantilla `vti-cotizaciones-v2` en Microservicios.
+- Llave de Turnstile y credenciales de Google.
+- La plantilla `vti-cotizaciones-v2` (`Valmarti/Correos/cotizacion-v2.html`) cargada en Resend.
 
 ## Cómo se comprueba
 

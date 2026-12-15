@@ -10,6 +10,7 @@ import { quoteUrl, site } from "@/config/site";
 import { navLinks } from "@/data/content";
 import { catalogHref } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
+import { useSession } from "@/lib/session-store";
 import { cn } from "@/lib/utils";
 
 import { HeaderSearch } from "./HeaderSearch";
@@ -70,18 +71,24 @@ function Brand() {
   );
 }
 
-/** Entrar todavía no tiene función: las cuentas de cliente llegan con el spec 003. */
-function HeaderAction({ icon: Icon, label }: { icon: typeof ShoppingCart; label: string }) {
+/** Entrar lleva a /cliente (spec 003). Con sesión muestra el primer nombre o «Mi cuenta». */
+function AccountLink() {
+  const session = useSession();
+  const label = session?.signedIn ? (session.name ?? "Mi cuenta") : "Entrar";
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title="Próximamente"
+    <Link
+      href="/cliente"
+      aria-label={session?.signedIn ? "Mi cuenta" : "Entrar a mi cuenta"}
       className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2.5 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <Icon className="size-6" strokeWidth={1.6} aria-hidden="true" />
+      <span className="relative">
+        <UserRound className="size-6" strokeWidth={1.6} aria-hidden="true" />
+        {session?.signedIn && (
+          <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-primary bg-accent" aria-hidden="true" />
+        )}
+      </span>
       <span className="hidden xl:inline">{label}</span>
-    </button>
+    </Link>
   );
 }
 
@@ -195,7 +202,7 @@ export function Navbar() {
           <HeaderSearch className="mx-auto hidden max-w-[620px] md:block" />
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <HeaderAction icon={UserRound} label="Entrar" />
+            <AccountLink />
             <CartLink />
           </div>
         </Container>

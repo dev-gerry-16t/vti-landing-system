@@ -31,6 +31,7 @@ export const privacySections: PrivacySection[] = [
         list: [
           "Formulario de contacto del sitio: nombre, empresa (opcional), ciudad y estado, número de WhatsApp, tipo de cliente, productos de interés y el mensaje que escribas. El formulario no guarda tus datos en el sitio: arma un mensaje que tú envías por WhatsApp.",
           "Chat con Vale, nuestra asesora automatizada: los mensajes que escribas en la conversación.",
+          "Tu cuenta de cliente en el sitio: correo electrónico y, si entras con Google, el nombre y la foto de perfil que Google comparte con nosotros. No usamos contraseñas: entras con Google o con un código que te enviamos por correo.",
           "WhatsApp, teléfono, correo electrónico, redes sociales o visita a sucursal: nombre, teléfono, correo electrónico y los datos de tu pedido.",
           "Cotizaciones, pedidos y envíos: nombre o razón social, teléfono, correo electrónico, domicilio de entrega y datos de la persona que recibe.",
           "Facturación: nombre o razón social, RFC, régimen fiscal, código postal del domicilio fiscal, uso del CFDI y correo electrónico.",
@@ -83,7 +84,7 @@ export const privacySections: PrivacySection[] = [
         p: "Estas transferencias no requieren tu consentimiento, porque son necesarias para cumplir la ley o el pedido que nos haces.",
       },
       {
-        p: "También usamos proveedores de tecnología que tratan datos por nuestra cuenta y solo para prestarnos su servicio: mensajería (WhatsApp), alojamiento del sitio y de nuestras bases de datos, correo electrónico, y la plataforma y el modelo de inteligencia artificial que dan servicio al chat. Algunos de estos proveedores están fuera de México.",
+        p: "También usamos proveedores de tecnología que tratan datos por nuestra cuenta y solo para prestarnos su servicio: mensajería (WhatsApp), alojamiento del sitio y de nuestras bases de datos, inicio de sesión de tu cuenta, verificación contra robots (Cloudflare Turnstile), correo electrónico, Google si eliges entrar con tu cuenta de Google, y la plataforma y el modelo de inteligencia artificial que dan servicio al chat. Algunos de estos proveedores están fuera de México.",
       },
     ],
   },
@@ -138,6 +139,9 @@ export const privacySections: PrivacySection[] = [
     blocks: [
       {
         p: "Este sitio no usa cookies propias de publicidad ni herramientas de analítica. Guarda en tu navegador los productos de tu carrito, hasta que los quites, y la conversación del chat mientras la pestaña está abierta. Esos datos no salen de tu equipo hasta que solicitas una cotización.",
+      },
+      {
+        p: "Si entras a tu cuenta, guardamos una cookie de sesión para que no tengas que entrar en cada página. Se borra al cerrar sesión. Los formularios para entrar y para cotizar usan Cloudflare Turnstile, que revisa señales técnicas de tu navegador para distinguir a una persona de un robot, sin mostrarte publicidad.",
       },
       {
         p: "La sección Sucursal muestra un mapa de Google Maps, y el sitio tiene enlaces a WhatsApp, Facebook, Instagram y TikTok. Esos servicios pueden usar sus propias cookies cuando cargas el mapa o abres sus enlaces, y se rigen por sus propios avisos de privacidad.",

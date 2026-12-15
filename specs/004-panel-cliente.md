@@ -13,14 +13,14 @@ El cliente ve sus cotizaciones y sus datos en `/cliente`, con el diseño de `vti
   - folio, fecha, total y estado: Vigente, Vencida o Cancelada;
   - «Ver PDF», hacia `/c/{código}`;
   - «Volver a cotizar», que carga sus renglones al carrito.
-- **Mi cuenta:** nombre, WhatsApp, empresa y ciudad (`update_my_customer`), el correo de solo lectura y Cerrar sesión.
+- **Mi cuenta:** nombre, empresa y ciudad (`update_my_customer`). El correo se ve, pero no se cambia aquí. El WhatsApp se edita sin código, como dato de contacto. Cerrar sesión.
 - **Pedidos, Pagos y Facturas:** «Próximamente».
 - Sin sesión, cualquier `/cliente/*` lleva a `/cliente/entrar`. No se indexa.
 
 ## Fuera de alcance
 
 - Direcciones, pedidos, pagos y facturas.
-- Cotizaciones hechas por WhatsApp con el agente. Se ligan cuando se verifique el teléfono.
+- Cotizaciones que hizo Vale por WhatsApp. Aparecerán cuando exista el código por WhatsApp, que prueba que el número es de esa persona.
 
 ## Cómo se comprueba
 

@@ -11,6 +11,8 @@ import { cart, useCart } from "@/lib/cart-store";
 import { catalogHref, money } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
+import { QuoteRequestDialog } from "./QuoteRequestDialog";
+
 const actionClass =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 font-display text-sm font-semibold text-primary-deep transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40";
 type Notice = { kind: "price"; nombre: string; before: number; after: number } | { kind: "gone"; nombre: string };
@@ -84,6 +86,7 @@ function useCartCheck(items: CartItem[] | null) {
 export function CartPage() {
   const items = useCart();
   const { gone, notices } = useCartCheck(items);
+  const [quoteOpen, setQuoteOpen] = useState(false);
 
   if (items === null) {
     return (
@@ -287,18 +290,23 @@ export function CartPage() {
               <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
                 No es el total final. Disponibilidad, IVA y envío se confirman en tu cotización.
               </p>
-              {available.length > 0 ? (
-                <a href={quoteHref} target="_blank" rel="noopener noreferrer" className={cn(actionClass, "mt-6 w-full")}>
-                  <FileText className="size-4" aria-hidden="true" />
-                  Solicitar cotización
-                </a>
-              ) : (
-                <button type="button" disabled className={cn(actionClass, "mt-6 w-full")}>
-                  <FileText className="size-4" aria-hidden="true" />
-                  Solicitar cotización
-                </button>
-              )}
-              <p className="mt-3 text-center text-[11px] text-muted-foreground">Se abre WhatsApp con tu lista de productos.</p>
+              <button
+                type="button"
+                onClick={() => setQuoteOpen(true)}
+                disabled={available.length === 0}
+                className={cn(actionClass, "mt-6 w-full")}
+              >
+                <FileText className="size-4" aria-hidden="true" />
+                Solicitar cotización
+              </button>
+              <p className="mt-3 text-center text-[11px] text-muted-foreground">
+                Recibes el PDF en tu correo al momento.{" "}
+                {available.length > 0 && (
+                  <a href={quoteHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+                    O cotiza por WhatsApp
+                  </a>
+                )}
+              </p>
             </section>
             <div className="mt-5 space-y-3 px-3 text-xs text-muted-foreground">
               <p className="flex items-center gap-3">
@@ -313,6 +321,7 @@ export function CartPage() {
           </aside>
         </div>
       </div>
+      <QuoteRequestDialog open={quoteOpen} onOpenChange={setQuoteOpen} items={available} whatsappHref={quoteHref} />
     </main>
   );
 }

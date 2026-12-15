@@ -11,6 +11,6 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | Spec | Qué cierra | Estado |
 |---|---|---|
 | [001-carrito.md](001-carrito.md) | Agregar al carrito desde la ficha, contador en el encabezado y página `/carrito`, guardado en el navegador | implementado |
-| [002-cotizar-carrito.md](002-cotizar-carrito.md) | Modal de datos, cotización guardada en la base y PDF por correo. Depende de la base 034 y 035 | borrador |
+| [002-cotizar-carrito.md](002-cotizar-carrito.md) | Modal de datos, cotización guardada en la base y PDF por correo. Depende de la base 034 y 035 | implementado |
 | [003-acceso-cliente.md](003-acceso-cliente.md) | Entrar sin contraseña: Google, o código y enlace por correo. Depende de la base 034 | implementado |
 | [004-panel-cliente.md](004-panel-cliente.md) | Panel `/cliente`: resumen, cotizaciones y cuenta. Depende del 003 | borrador |

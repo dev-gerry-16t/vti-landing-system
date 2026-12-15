@@ -1,6 +1,6 @@
 # Spec 004 — Panel del cliente
 
-Estado: implementado (falta probar en el navegador con cotizaciones reales: «Volver a cotizar» y guardar Mi cuenta)
+Estado: implementado (probado en el navegador el 15 dic 2026 con cotizaciones reales)
 Depende de: spec 003 (acceso), spec 005 (página pública de la cotización) y `vti-database-system` specs 034 y 035.
 
 El cliente ve sus cotizaciones y sus datos en `/cliente`, con el diseño de `vti-disenobase-design/src/components/client/ClientPanel.tsx` adaptado a la landing (encabezado y pie del sitio, sin el `ClientHeader` de demostración ni datos de ejemplo).

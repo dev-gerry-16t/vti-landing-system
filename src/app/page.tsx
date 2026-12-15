@@ -32,7 +32,8 @@ export default function HomePage() {
     name: "VALMARTI · Soluciones Químicas",
     description,
     url: site.websiteUrl,
-    telephone: "+525580992777",
+    telephone: site.phoneE164,
+    email: site.email,
     areaServed: { "@type": "Country", name: "México" },
     contactPoint: [
       {

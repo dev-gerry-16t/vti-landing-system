@@ -21,11 +21,12 @@ El cliente abre su cotización en la página principal, `/cotizaciones/{código}
 
 - `SWS_API_URL`, `SWS_API_KEY` y `SWS_TENANT_ID` en el servidor de la landing (`.env.local` y Vercel), sin `NEXT_PUBLIC_`. Es la primera llave secreta de la landing: solo la usan esta página y su ruta del PDF.
 
-## Pendiente
+## Activación (después de publicar esta landing)
 
-- `web-quote` arma `LINK_COTIZACION` con el dominio de la landing (`LANDING_URL`).
-- n8n: el nodo «Datos de la cotizacion» del subflujo «VALMARTI | Crear cotización» usa `{landing}/cotizaciones/{código}`.
-- Backoffice: `/c/{código}` y `/c/{código}/pdf` redirigen (308) a la landing, para que los enlaces ya enviados sigan funcionando.
+Todo queda listo y se enciende con una sola dirección, `PUBLIC_QUOTE_URL=https://www.valmarti.com.mx/cotizaciones`:
+- Secreto de la Edge Function `web-quote`: «Ver cotización» del correo y del modal va a la landing (spec 035 de la base). Sin él, va a `/c/` del backoffice.
+- Variable del backoffice en Vercel: `/c/{código}` y `/c/{código}/pdf` redirigen con 308 (spec 014 del backoffice).
+- n8n: el nodo «Datos de la cotizacion» del subflujo «VALMARTI | Crear cotización» arma `{PUBLIC_QUOTE_URL}/{código}`. Mientras no cambie, el enlace viejo sigue funcionando por la redirección.
 
 ## Comprobado
 

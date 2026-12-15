@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { publicSupabaseEnv } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 
+import { EmailSuggestion } from "./EmailSuggestion";
 import { GoogleButton } from "./GoogleButton";
 import { Turnstile } from "./Turnstile";
 
@@ -257,6 +258,7 @@ export function SignInForm({
                 placeholder="tucorreo@ejemplo.com"
                 className={fieldClass}
               />
+              <EmailSuggestion email={email} onAccept={setEmail} />
             </label>
             <Turnstile action="acceso" onToken={onToken} resetKey={resetKey} />
             <button type="submit" disabled={busy !== null || !captchaReady} className={primaryClass}>

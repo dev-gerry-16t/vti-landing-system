@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, FileText, Loader2, UserRound } from "lucide-react";
 
+import { EmailSuggestion } from "@/components/account/EmailSuggestion";
 import { GoogleButton } from "@/components/account/GoogleButton";
 import { Turnstile } from "@/components/account/Turnstile";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -318,6 +319,7 @@ export function QuoteRequestDialog({
                     onChange={(e) => update("correo", e.target.value)}
                     className={fieldClass}
                   />
+                  {!account && <EmailSuggestion email={form.correo} onAccept={(value) => update("correo", value)} />}
                 </Field>
               </div>
               <div className="grid gap-3.5 sm:grid-cols-2">

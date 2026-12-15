@@ -9,6 +9,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { quoteUrl, site } from "@/config/site";
 import { navLinks } from "@/data/content";
 import { catalogHref } from "@/lib/catalog";
+import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
 
 import { HeaderSearch } from "./HeaderSearch";
@@ -69,16 +70,8 @@ function Brand() {
   );
 }
 
-/** Entrar y Carrito todavía no tienen función: el carrito y las cuentas quedan para una fase posterior. */
-function HeaderAction({
-  icon: Icon,
-  label,
-  badge,
-}: {
-  icon: typeof ShoppingCart;
-  label: string;
-  badge?: number;
-}) {
+/** Entrar todavía no tiene función: las cuentas de cliente llegan con el spec 003. */
+function HeaderAction({ icon: Icon, label }: { icon: typeof ShoppingCart; label: string }) {
   return (
     <button
       type="button"
@@ -86,16 +79,32 @@ function HeaderAction({
       title="Próximamente"
       className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2.5 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
     >
+      <Icon className="size-6" strokeWidth={1.6} aria-hidden="true" />
+      <span className="hidden xl:inline">{label}</span>
+    </button>
+  );
+}
+
+/** Carrito del encabezado: lleva a /carrito y cuenta los SKU guardados en el navegador. */
+function CartLink() {
+  const items = useCart();
+  const count = items?.length ?? 0;
+  return (
+    <Link
+      href="/carrito"
+      aria-label={count ? `Carrito, ${count} ${count === 1 ? "producto" : "productos"}` : "Carrito"}
+      className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2.5 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
+    >
       <span className="relative">
-        <Icon className="size-6" strokeWidth={1.6} aria-hidden="true" />
-        {badge !== undefined && (
+        <ShoppingCart className="size-6" strokeWidth={1.6} aria-hidden="true" />
+        {items !== null && (
           <span className="absolute -right-2 -top-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-[18px] text-primary-deep">
-            {badge}
+            {count > 99 ? "99+" : count}
           </span>
         )}
       </span>
-      <span className="hidden xl:inline">{label}</span>
-    </button>
+      <span className="hidden xl:inline">Carrito</span>
+    </Link>
   );
 }
 
@@ -187,7 +196,7 @@ export function Navbar() {
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             <HeaderAction icon={UserRound} label="Entrar" />
-            <HeaderAction icon={ShoppingCart} label="Carrito" badge={0} />
+            <CartLink />
           </div>
         </Container>
         <Container className="pb-3 md:hidden">

@@ -2,7 +2,7 @@
 // El responsable, el correo y el domicilio salen de `site` para que cambien en un solo lugar.
 import { site } from "@/config/site";
 
-export const privacyUpdated = "14 de diciembre de 2026";
+export const privacyUpdated = "15 de diciembre de 2026";
 
 export type PrivacyBlock = { p: string } | { list: string[] };
 export type PrivacySection = { id: string; title: string; blocks: PrivacyBlock[] };
@@ -137,7 +137,7 @@ export const privacySections: PrivacySection[] = [
     title: "8. Cookies y tecnologías similares",
     blocks: [
       {
-        p: "Este sitio no usa cookies propias de publicidad ni herramientas de analítica. Solo guarda en tu navegador la conversación del chat mientras la pestaña está abierta.",
+        p: "Este sitio no usa cookies propias de publicidad ni herramientas de analítica. Guarda en tu navegador los productos de tu carrito, hasta que los quites, y la conversación del chat mientras la pestaña está abierta. Esos datos no salen de tu equipo hasta que solicitas una cotización.",
       },
       {
         p: "La sección Sucursal muestra un mapa de Google Maps, y el sitio tiene enlaces a WhatsApp, Facebook, Instagram y TikTok. Esos servicios pueden usar sus propias cookies cuando cargas el mapa o abres sus enlaces, y se rigen por sus propios avisos de privacidad.",

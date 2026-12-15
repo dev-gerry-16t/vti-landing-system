@@ -1,12 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { ArrowDown, Minus, Plus, Truck } from "lucide-react";
-import { Cta, WhatsAppIcon } from "@/components/landing/primitives";
+import { ArrowDown, Check, Minus, Plus, ShoppingCart, Truck } from "lucide-react";
+import { WhatsAppIcon } from "@/components/landing/primitives";
+import { ctaVariants } from "@/components/landing/cta-variants";
 import { quoteUrl } from "@/config/site";
 import { catalogCopy } from "@/data/catalog";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { money, presentation, quantityValue, type Product, type Variant } from "@/lib/catalog";
+import { cartQuantity } from "@/lib/cart";
+import { cart } from "@/lib/cart-store";
+import { money, presentation, quantityValue, skuHref, type Product, type Variant } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { ProductVisual } from "./ProductVisual";
 
@@ -29,6 +33,7 @@ export function ProductDetail({
   onSelect: (variant: Variant) => void;
 }) {
   const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState<{ sku: string; quantity: number } | null>(null);
   const variant = variants.find((v) => v.sku === selectedSku) ?? variants[0];
   if (!variant) return null;
   const guides = GUIDE.flatMap((item) => {
@@ -131,15 +136,52 @@ export function ProductDetail({
               Importe de referencia: <strong>{money(variant.precio * quantity)} MXN</strong>
             </p>
           </div>
-          <Cta
-            className="mt-5 w-full px-3 sm:w-auto sm:px-8"
-            href={quoteUrl(
-              `${product.nombre}${product.clave ? ` (clave ${product.clave})` : ""}, ${quantity} presentación(es) de ${presentation(variant)}, SKU ${variant.sku}`,
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <button
+              type="button"
+              onClick={() => {
+                const pieces = cartQuantity(quantity);
+                cart.add({
+                  sku: variant.sku,
+                  quantity: pieces,
+                  nombre: product.nombre,
+                  presentacion: presentation(variant),
+                  categoria: product.categoria,
+                  precio: variant.precio,
+                  imagen: variant.imagen ?? product.imagen ?? "",
+                  href: skuHref(product, variant),
+                  addedAt: new Date().toISOString(),
+                });
+                setAdded({ sku: variant.sku, quantity: pieces });
+              }}
+              className={ctaVariants({ className: "w-full px-3 sm:w-auto sm:px-8" })}
+            >
+              <ShoppingCart className="size-5" aria-hidden="true" />
+              Agregar al carrito
+            </button>
+            <a
+              href={quoteUrl(
+                `${product.nombre}${product.clave ? ` (clave ${product.clave})` : ""}, ${quantity} presentación(es) de ${presentation(variant)}, SKU ${variant.sku}`,
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/30 px-5 font-display text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <WhatsAppIcon className="size-5" />
+              Cotizar por WhatsApp
+            </a>
+          </div>
+          <div aria-live="polite">
+            {added?.sku === variant.sku && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-mist px-4 py-3 text-sm text-primary">
+                <Check className="size-4 shrink-0 text-accent-ink" aria-hidden="true" />
+                Agregaste {added.quantity} {added.quantity === 1 ? "pieza" : "piezas"} al carrito.
+                <Link href="/carrito" className="font-semibold underline underline-offset-4">
+                  Ver carrito
+                </Link>
+              </p>
             )}
-          >
-            <WhatsAppIcon className="size-5" />
-            Cotizar esta presentación
-          </Cta>
+          </div>
           <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
             {product.linea === "Materia prima" &&
               product.tipo === "Líquido" &&

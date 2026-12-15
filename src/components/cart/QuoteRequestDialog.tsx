@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, FileText, Loader2, UserRound } from "lucide-react";
 
 import { GoogleButton } from "@/components/account/GoogleButton";
@@ -96,14 +96,26 @@ export function QuoteRequestDialog({
   const [form, setForm] = useState<QuoteRequestData>(emptyQuoteRequest);
   const [errors, setErrors] = useState<QuoteRequestErrors>({});
   const [account, setAccount] = useState<Account>(null);
-  const [token, setToken] = useState<string | null>(null);
+  // El captcha solo se pide sin sesión; el token se lee de una ref para poder esperarlo al enviar.
+  const token = useRef<string | null>(null);
+  const captchaFailed = useRef(false);
+  const [captchaError, setCaptchaError] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [busy, setBusy] = useState<"send" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QuoteResult | null>(null);
   const [googleOff, setGoogleOff] = useState(!GOOGLE_CLIENT_ID);
 
-  const onToken = useCallback((value: string | null) => setToken(value), []);
+  const onToken = useCallback((value: string | null) => {
+    token.current = value;
+    if (value) {
+      captchaFailed.current = false;
+      setCaptchaError(false);
+    }
+  }, []);
+  const onCaptchaError = useCallback(() => {
+    captchaFailed.current = true;
+  }, []);
 
   // Al abrir: si hay sesión, el formulario se llena con los datos de la cuenta.
   useEffect(() => {
@@ -128,6 +140,7 @@ export function QuoteRequestDialog({
       setError(null);
       setResult(null);
       setBusy(null);
+      setCaptchaError(false);
       setResetKey((k) => k + 1);
     }
   }
@@ -168,13 +181,23 @@ export function QuoteRequestDialog({
       setError("La página no está configurada para cotizar. Escríbenos por WhatsApp.");
       return;
     }
-    if (!token && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
-      setError("Estamos comprobando que no eres un robot. Espera un segundo e intenta de nuevo.");
-      return;
-    }
 
     setBusy("send");
+    setCaptchaError(false);
     try {
+      // Sin sesión: si el captcha aún no termina, se espera unos segundos en vez de frenar al cliente.
+      const needsCaptcha = !account && Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+      const captchaToken = needsCaptcha ? await waitForToken(token, captchaFailed) : null;
+      if (needsCaptcha && !captchaToken) {
+        setCaptchaError(true);
+        setError(
+          googleOff
+            ? "No pudimos comprobar tu navegador. Intenta de nuevo o cotiza por WhatsApp."
+            : "No pudimos comprobar tu navegador. Entra con Google arriba o cotiza por WhatsApp.",
+        );
+        return;
+      }
+
       const response = await fetch(`${env.url}/functions/v1/web-quote`, {
         method: "POST",
         headers: {
@@ -182,7 +205,7 @@ export function QuoteRequestDialog({
           apikey: env.key,
           ...(account ? { Authorization: `Bearer ${account.accessToken}` } : {}),
         },
-        body: JSON.stringify({ token, ...quotePayload(checked.data, items) }),
+        body: JSON.stringify({ token: captchaToken, ...quotePayload(checked.data, items) }),
       });
       const body = (await response.json().catch(() => ({}))) as Partial<QuoteResult> & { error?: string };
       if (!response.ok || !body.folio) {
@@ -196,7 +219,10 @@ export function QuoteRequestDialog({
       setError("No hay conexión. Tu carrito sigue guardado; intenta de nuevo.");
     } finally {
       setBusy(null);
-      setResetKey((k) => k + 1); // El token de Turnstile sirve una sola vez.
+      if (token.current) {
+        token.current = null;
+        setResetKey((k) => k + 1); // El token de Turnstile sirve una sola vez.
+      }
     }
   }
 
@@ -322,12 +348,24 @@ export function QuoteRequestDialog({
                 />
               </Field>
 
-              <Turnstile action="cotizar" onToken={onToken} resetKey={resetKey} />
+              {!account && (
+                <Turnstile action="cotizar" onToken={onToken} onError={onCaptchaError} resetKey={resetKey} />
+              )}
 
               {error && (
                 <p role="alert" className="flex gap-2 rounded-xl bg-soft-orange px-4 py-3 text-sm text-accent-ink">
                   <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  {error}
+                  <span>
+                    {error}
+                    {captchaError && (
+                      <>
+                        {" "}
+                        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                          Cotizar por WhatsApp
+                        </a>
+                      </>
+                    )}
+                  </span>
                 </p>
               )}
 
@@ -353,4 +391,13 @@ export function QuoteRequestDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+// Espera el token del captcha hasta 8 s; corta antes si Cloudflare ya avisó que falló.
+async function waitForToken(token: { current: string | null }, failed: { current: boolean }, ms = 8000) {
+  const until = Date.now() + ms;
+  while (!token.current && !failed.current && Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  return token.current;
 }

@@ -42,20 +42,25 @@ function loadTurnstile(): Promise<TurnstileApi> {
 export function Turnstile({
   action,
   onToken,
+  onError,
   resetKey = 0,
 }: {
   action: string;
   onToken: (token: string | null) => void;
+  /** Cloudflare no pudo comprobar el navegador (red, bloqueador o dominio no permitido). */
+  onError?: () => void;
   resetKey?: number;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const callback = useRef(onToken);
+  const failed = useRef(onError);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   useEffect(() => {
     callback.current = onToken;
-  }, [onToken]);
+    failed.current = onError;
+  }, [onToken, onError]);
 
   useEffect(() => {
     if (!siteKey || !container.current) return;
@@ -70,10 +75,16 @@ export function Turnstile({
           language: "es",
           callback: (token: string) => callback.current(token),
           "expired-callback": () => callback.current(null),
-          "error-callback": () => callback.current(null),
+          "error-callback": () => {
+            callback.current(null);
+            failed.current?.();
+          },
         });
       })
-      .catch(() => callback.current(null));
+      .catch(() => {
+        callback.current(null);
+        failed.current?.();
+      });
     return () => {
       cancelled = true;
       if (widget.current && window.turnstile) window.turnstile.remove(widget.current);

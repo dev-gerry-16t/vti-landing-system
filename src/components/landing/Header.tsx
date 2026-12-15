@@ -9,6 +9,8 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { quoteUrl, site } from "@/config/site";
 import { navLinks } from "@/data/content";
 import { catalogHref } from "@/lib/catalog";
+import { useCart } from "@/lib/cart-store";
+import { useSession } from "@/lib/session-store";
 import { cn } from "@/lib/utils";
 
 import { HeaderSearch } from "./HeaderSearch";
@@ -69,33 +71,47 @@ function Brand() {
   );
 }
 
-/** Entrar y Carrito todavía no tienen función: el carrito y las cuentas quedan para una fase posterior. */
-function HeaderAction({
-  icon: Icon,
-  label,
-  badge,
-}: {
-  icon: typeof ShoppingCart;
-  label: string;
-  badge?: number;
-}) {
+/** Entrar lleva a /cliente (spec 003). Con sesión muestra el primer nombre o «Mi cuenta». */
+function AccountLink() {
+  const session = useSession();
+  const label = session?.signedIn ? (session.name ?? "Mi cuenta") : "Entrar";
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title="Próximamente"
+    <Link
+      href="/cliente"
+      aria-label={session?.signedIn ? "Mi cuenta" : "Entrar a mi cuenta"}
       className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2.5 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
     >
       <span className="relative">
-        <Icon className="size-6" strokeWidth={1.6} aria-hidden="true" />
-        {badge !== undefined && (
-          <span className="absolute -right-2 -top-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-[18px] text-primary-deep">
-            {badge}
-          </span>
+        <UserRound className="size-6" strokeWidth={1.6} aria-hidden="true" />
+        {session?.signedIn && (
+          <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-primary bg-accent" aria-hidden="true" />
         )}
       </span>
       <span className="hidden xl:inline">{label}</span>
-    </button>
+    </Link>
+  );
+}
+
+/** Carrito del encabezado: lleva a /carrito y cuenta los SKU guardados en el navegador. */
+function CartLink() {
+  const items = useCart();
+  const count = items?.length ?? 0;
+  return (
+    <Link
+      href="/carrito"
+      aria-label={count ? `Carrito, ${count} ${count === 1 ? "producto" : "productos"}` : "Carrito"}
+      className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2.5 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      <span className="relative">
+        <ShoppingCart className="size-6" strokeWidth={1.6} aria-hidden="true" />
+        {items !== null && (
+          <span className="absolute -right-2 -top-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-[18px] text-primary-deep">
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
+      </span>
+      <span className="hidden xl:inline">Carrito</span>
+    </Link>
   );
 }
 
@@ -186,8 +202,8 @@ export function Navbar() {
           <HeaderSearch className="mx-auto hidden max-w-[620px] md:block" />
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <HeaderAction icon={UserRound} label="Entrar" />
-            <HeaderAction icon={ShoppingCart} label="Carrito" badge={0} />
+            <AccountLink />
+            <CartLink />
           </div>
         </Container>
         <Container className="pb-3 md:hidden">

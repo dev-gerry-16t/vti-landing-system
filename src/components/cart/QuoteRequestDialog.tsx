@@ -1,0 +1,356 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { AlertCircle, CheckCircle2, ExternalLink, FileText, Loader2, UserRound } from "lucide-react";
+
+import { GoogleButton } from "@/components/account/GoogleButton";
+import { Turnstile } from "@/components/account/Turnstile";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import type { CartItem } from "@/lib/cart";
+import { cart } from "@/lib/cart-store";
+import { money } from "@/lib/catalog";
+import {
+  emptyQuoteRequest,
+  quoteErrorMessage,
+  quotePayload,
+  validateQuoteRequest,
+  type QuoteRequestData,
+  type QuoteRequestErrors,
+  type QuoteResult,
+} from "@/lib/quote-request";
+import { createClient } from "@/lib/supabase/client";
+import { publicSupabaseEnv } from "@/lib/supabase/env";
+import { cn } from "@/lib/utils";
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+const primaryClass =
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 font-display text-sm font-semibold text-primary-deep transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryClass =
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-6 font-display text-sm font-semibold text-primary transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const fieldClass =
+  "h-11 w-full rounded-xl border border-border bg-white px-3.5 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary/30 read-only:bg-mist read-only:text-muted-foreground md:text-sm";
+
+type Account = { email: string; accessToken: string } | null;
+
+function Field({
+  label,
+  error,
+  optional,
+  children,
+}: {
+  label: string;
+  error?: string;
+  optional?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1 flex items-baseline justify-between text-sm font-semibold text-foreground">
+        {label}
+        {optional && <span className="text-xs font-normal text-muted-foreground">Opcional</span>}
+      </span>
+      {children}
+      {error && <span className="mt-1 block text-xs font-semibold text-accent-ink">{error}</span>}
+    </label>
+  );
+}
+
+/** Lee la sesión y los datos guardados de la persona para llenar el formulario. */
+async function loadAccount(): Promise<{ account: Account; data: Partial<QuoteRequestData> }> {
+  const supabase = createClient();
+  if (!supabase) return { account: null, data: {} };
+  const { data: sessionData } = await supabase.auth.getSession();
+  const session = sessionData.session;
+  if (!session?.user.email) return { account: null, data: {} };
+
+  const meta = session.user.user_metadata ?? {};
+  const data: Partial<QuoteRequestData> = {
+    correo: session.user.email,
+    nombre: typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "",
+  };
+  const { data: customer } = await supabase.rpc("my_customer");
+  if (customer && typeof customer === "object") {
+    const c = customer as { name?: string | null; phone?: string | null; company?: string | null; city?: string | null };
+    if (c.name) data.nombre = c.name;
+    if (c.phone) data.whatsapp = c.phone.replace(/^\+52/, "");
+    if (c.company) data.empresa = c.company;
+    if (c.city) data.ciudad = c.city;
+  }
+  return { account: { email: session.user.email, accessToken: session.access_token }, data };
+}
+
+/** Modal «Solicitar cotización» del carrito (spec 002). */
+export function QuoteRequestDialog({
+  open,
+  onOpenChange,
+  items,
+  whatsappHref,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  items: CartItem[];
+  whatsappHref: string;
+}) {
+  const [form, setForm] = useState<QuoteRequestData>(emptyQuoteRequest);
+  const [errors, setErrors] = useState<QuoteRequestErrors>({});
+  const [account, setAccount] = useState<Account>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const [busy, setBusy] = useState<"send" | "google" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<QuoteResult | null>(null);
+  const [googleOff, setGoogleOff] = useState(!GOOGLE_CLIENT_ID);
+
+  const onToken = useCallback((value: string | null) => setToken(value), []);
+
+  // Al abrir: si hay sesión, el formulario se llena con los datos de la cuenta.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    loadAccount().then(({ account: found, data }) => {
+      if (cancelled) return;
+      setAccount(found);
+      if (found) setForm((current) => ({ ...current, ...data }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  function close(nextOpen: boolean) {
+    if (busy === "send") return;
+    onOpenChange(nextOpen);
+    if (!nextOpen) {
+      // Next conserva el estado de la página: se limpia al cerrar para empezar de cero.
+      setErrors({});
+      setError(null);
+      setResult(null);
+      setBusy(null);
+      setResetKey((k) => k + 1);
+    }
+  }
+
+  function update(field: keyof QuoteRequestData, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
+  const onGoogleCredential = useCallback(async (credential: string, nonce: string) => {
+    const supabase = createClient();
+    if (!supabase) return;
+    setError(null);
+    setBusy("google");
+    const { error: idError } = await supabase.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
+    if (idError) {
+      setBusy(null);
+      setError("No se pudo entrar con Google. Llena tus datos abajo.");
+      return;
+    }
+    const { account: found, data } = await loadAccount();
+    setAccount(found);
+    setForm((current) => ({ ...current, ...data }));
+    setBusy(null);
+  }, []);
+  const onGoogleUnavailable = useCallback(() => setGoogleOff(true), []);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    const checked = validateQuoteRequest(account ? { ...form, correo: account.email } : form);
+    if (!checked.ok) {
+      setErrors(checked.errors);
+      return;
+    }
+    const env = publicSupabaseEnv();
+    if (!env) {
+      setError("La página no está configurada para cotizar. Escríbenos por WhatsApp.");
+      return;
+    }
+    if (!token && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
+      setError("Estamos comprobando que no eres un robot. Espera un segundo e intenta de nuevo.");
+      return;
+    }
+
+    setBusy("send");
+    try {
+      const response = await fetch(`${env.url}/functions/v1/web-quote`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: env.key,
+          ...(account ? { Authorization: `Bearer ${account.accessToken}` } : {}),
+        },
+        body: JSON.stringify({ token, ...quotePayload(checked.data, items) }),
+      });
+      const body = (await response.json().catch(() => ({}))) as Partial<QuoteResult> & { error?: string };
+      if (!response.ok || !body.folio) {
+        setError(quoteErrorMessage(response.status, body.error));
+        return;
+      }
+      setResult(body as QuoteResult);
+      cart.clear();
+    } catch {
+      // Sin red: el carrito no se toca.
+      setError("No hay conexión. Tu carrito sigue guardado; intenta de nuevo.");
+    } finally {
+      setBusy(null);
+      setResetKey((k) => k + 1); // El token de Turnstile sirve una sola vez.
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="max-h-[92dvh] max-w-lg overflow-y-auto rounded-3xl border-border p-6 sm:p-8">
+        {result ? (
+          <div className="text-center">
+            <CheckCircle2 className="mx-auto size-12 text-accent" aria-hidden="true" />
+            <DialogTitle className="mt-4 font-display text-2xl font-bold text-primary">¡Cotización lista!</DialogTitle>
+            <DialogDescription className="mt-2 text-sm text-muted-foreground">
+              Folio <strong className="text-foreground">{result.folio}</strong> · Total con IVA{" "}
+              <strong className="text-foreground">{money(result.total)} MXN</strong>
+            </DialogDescription>
+            <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm text-foreground/80">
+              {result.pdf === "enviado"
+                ? `Te enviamos el PDF a ${result.correo}. Puede tardar un par de minutos; revisa también spam.`
+                : `Tu cotización quedó guardada. No pudimos generar el PDF en este momento: un asesor te lo enviará.`}{" "}
+              Es válida por 10 días.
+            </p>
+            <div className="mt-6 grid gap-3">
+              <a href={result.link_cotizacion} target="_blank" rel="noopener noreferrer" className={primaryClass}>
+                <FileText className="size-4" aria-hidden="true" />
+                Ver cotización
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </a>
+              <Link href="/cliente" onClick={() => close(false)} className={secondaryClass}>
+                <UserRound className="size-4" aria-hidden="true" />
+                Ir a mi cuenta
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div>
+              <DialogTitle className="font-display text-2xl font-bold text-primary">Solicitar cotización</DialogTitle>
+              <DialogDescription className="mt-1.5 text-sm text-muted-foreground">
+                {items.length} {items.length === 1 ? "producto" : "productos"}. Te enviamos el PDF a tu correo al
+                momento, con precios vigentes por 10 días.
+              </DialogDescription>
+            </div>
+
+            {!account && !googleOff && GOOGLE_CLIENT_ID && (
+              <>
+                <div className="relative">
+                  <GoogleButton clientId={GOOGLE_CLIENT_ID} onCredential={onGoogleCredential} onUnavailable={onGoogleUnavailable} />
+                  {busy === "google" && (
+                    <div className="absolute inset-0 flex items-center justify-center rounded-full bg-white/80">
+                      <Loader2 className="size-5 animate-spin text-primary" aria-label="Entrando con Google" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="h-px flex-1 bg-border" />o llena tus datos<span className="h-px flex-1 bg-border" />
+                </div>
+              </>
+            )}
+
+            {account && (
+              <p className="rounded-xl bg-mist px-4 py-3 text-sm text-foreground/80">
+                Cotizas con tu cuenta <strong className="text-foreground">{account.email}</strong>.
+              </p>
+            )}
+
+            <form onSubmit={onSubmit} noValidate className="space-y-3.5">
+              <Field label="Nombre" error={errors.nombre}>
+                <input
+                  autoComplete="name"
+                  value={form.nombre}
+                  onChange={(e) => update("nombre", e.target.value)}
+                  className={fieldClass}
+                />
+              </Field>
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <Field label="WhatsApp" error={errors.whatsapp}>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    placeholder="10 dígitos"
+                    value={form.whatsapp}
+                    onChange={(e) => update("whatsapp", e.target.value)}
+                    className={fieldClass}
+                  />
+                </Field>
+                <Field label="Correo" error={errors.correo}>
+                  <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    readOnly={Boolean(account)}
+                    value={account ? account.email : form.correo}
+                    onChange={(e) => update("correo", e.target.value)}
+                    className={fieldClass}
+                  />
+                </Field>
+              </div>
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <Field label="Empresa" optional error={errors.empresa}>
+                  <input
+                    autoComplete="organization"
+                    value={form.empresa}
+                    onChange={(e) => update("empresa", e.target.value)}
+                    className={fieldClass}
+                  />
+                </Field>
+                <Field label="Ciudad" optional error={errors.ciudad}>
+                  <input
+                    autoComplete="address-level2"
+                    value={form.ciudad}
+                    onChange={(e) => update("ciudad", e.target.value)}
+                    className={fieldClass}
+                  />
+                </Field>
+              </div>
+              <Field label="Notas" optional error={errors.notas}>
+                <textarea
+                  rows={2}
+                  value={form.notas}
+                  onChange={(e) => update("notas", e.target.value)}
+                  placeholder="Ej. entrega en Ecatepec, necesito factura"
+                  className={cn(fieldClass, "h-auto py-2.5")}
+                />
+              </Field>
+
+              <Turnstile action="cotizar" onToken={onToken} resetKey={resetKey} />
+
+              {error && (
+                <p role="alert" className="flex gap-2 rounded-xl bg-soft-orange px-4 py-3 text-sm text-accent-ink">
+                  <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  {error}
+                </p>
+              )}
+
+              <button type="submit" disabled={busy !== null} className={primaryClass}>
+                {busy === "send" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <FileText className="size-4" aria-hidden="true" />}
+                {busy === "send" ? "Generando tu cotización…" : "Enviar mi cotización"}
+              </button>
+            </form>
+
+            <p className="text-center text-xs leading-relaxed text-muted-foreground">
+              Al enviar aceptas el{" "}
+              <Link href="/aviso-de-privacidad" className="font-semibold text-primary hover:underline">
+                aviso de privacidad
+              </Link>
+              . Se crea tu cuenta para que veas tus cotizaciones. ¿Prefieres hablar con alguien?{" "}
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+                Cotiza por WhatsApp
+              </a>
+              .
+            </p>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

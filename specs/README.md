@@ -1,0 +1,17 @@
+# Specs de la landing
+
+Cada cambio que agrega una operación nueva al sitio se documenta aquí, en el mismo trabajo que el código. Al cerrarlo se crea su commit. No se hace push.
+
+1. Se redacta el spec en `borrador` mientras falte una decisión.
+2. Pasa a `listo para implementar` cuando ya se puede escribir código sin inventar reglas.
+3. Se implementa, se comprueba y pasa a `implementado`, en este índice y en el archivo.
+
+Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se cita el número.
+
+| Spec | Qué cierra | Estado |
+|---|---|---|
+| [001-carrito.md](001-carrito.md) | Agregar al carrito desde la ficha, contador en el encabezado y página `/carrito`, guardado en el navegador | implementado |
+| [002-cotizar-carrito.md](002-cotizar-carrito.md) | Modal de datos, cotización guardada en la base y PDF por correo. Depende de la base 034 y 035 | implementado |
+| [003-acceso-cliente.md](003-acceso-cliente.md) | Entrar sin contraseña: Google, o código y enlace por correo. Depende de la base 034 | implementado |
+| [004-panel-cliente.md](004-panel-cliente.md) | Panel `/cliente`: resumen, cotizaciones y cuenta. Depende del 003 | borrador |
+| [005-cotizacion-publica.md](005-cotizacion-publica.md) | La cotización pública pasa del backoffice (`/c/`) a la landing (`/cotizaciones/{código}`) | implementado |

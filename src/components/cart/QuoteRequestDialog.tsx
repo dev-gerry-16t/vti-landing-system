@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, FileText, Loader2, UserRound } from "lucide-react";
 
+import { EmailSuggestion } from "@/components/account/EmailSuggestion";
 import { GoogleButton } from "@/components/account/GoogleButton";
+import { SpamTip } from "@/components/account/SpamTip";
 import { Turnstile } from "@/components/account/Turnstile";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { CartItem } from "@/lib/cart";
@@ -12,6 +14,7 @@ import { cart } from "@/lib/cart-store";
 import { money } from "@/lib/catalog";
 import {
   emptyQuoteRequest,
+  normalizeMxPhone,
   quoteErrorMessage,
   quotePayload,
   validateQuoteRequest,
@@ -57,6 +60,25 @@ function Field({
   );
 }
 
+/**
+ * Guarda en la cuenta lo que la persona escribió al cotizar, para no volver a pedírselo y para mostrar su
+ * nombre. Va en user_metadata (solo de esa cuenta). Si falla, no pasa nada: la cotización ya quedó.
+ */
+async function saveProfile(data: QuoteRequestData) {
+  const supabase = createClient();
+  if (!supabase) return;
+  const { data: current } = await supabase.auth.getUser();
+  const meta = current.user?.user_metadata ?? {};
+  const next = {
+    full_name: data.nombre,
+    whatsapp: normalizeMxPhone(data.whatsapp) ?? data.whatsapp,
+    company: data.empresa,
+    city: data.ciudad,
+  };
+  const changed = (Object.keys(next) as (keyof typeof next)[]).some((key) => (meta[key] ?? "") !== next[key]);
+  if (changed) await supabase.auth.updateUser({ data: next });
+}
+
 /** Lee la sesión y los datos guardados de la persona para llenar el formulario. */
 async function loadAccount(): Promise<{ account: Account; data: Partial<QuoteRequestData> }> {
   const supabase = createClient();
@@ -65,10 +87,15 @@ async function loadAccount(): Promise<{ account: Account; data: Partial<QuoteReq
   const session = sessionData.session;
   if (!session?.user.email) return { account: null, data: {} };
 
+  // Primero lo guardado en la cuenta (se guarda al cotizar); encima, el cliente ligado en la base.
   const meta = session.user.user_metadata ?? {};
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
   const data: Partial<QuoteRequestData> = {
     correo: session.user.email,
-    nombre: typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "",
+    nombre: text(meta.full_name) || text(meta.name),
+    whatsapp: text(meta.whatsapp),
+    empresa: text(meta.company),
+    ciudad: text(meta.city),
   };
   const { data: customer } = await supabase.rpc("my_customer");
   if (customer && typeof customer === "object") {
@@ -214,6 +241,7 @@ export function QuoteRequestDialog({
       }
       setResult(body as QuoteResult);
       cart.clear();
+      if (account) void saveProfile(checked.data);
     } catch {
       // Sin red: el carrito no se toca.
       setError("No hay conexión. Tu carrito sigue guardado; intenta de nuevo.");
@@ -239,10 +267,11 @@ export function QuoteRequestDialog({
             </DialogDescription>
             <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm text-foreground/80">
               {result.pdf === "enviado"
-                ? `Te enviamos el PDF a ${result.correo}. Puede tardar un par de minutos; revisa también spam.`
+                ? `Te enviamos el PDF a ${result.correo}. Puede tardar un par de minutos.`
                 : `Tu cotización quedó guardada. No pudimos generar el PDF en este momento: un asesor te lo enviará.`}{" "}
               Es válida por 10 días.
             </p>
+            {result.pdf === "enviado" && <SpamTip className="mt-3" />}
             <div className="mt-6 grid gap-3">
               <a href={result.link_cotizacion} target="_blank" rel="noopener noreferrer" className={primaryClass}>
                 <FileText className="size-4" aria-hidden="true" />
@@ -318,6 +347,7 @@ export function QuoteRequestDialog({
                     onChange={(e) => update("correo", e.target.value)}
                     className={fieldClass}
                   />
+                  {!account && <EmailSuggestion email={form.correo} onAccept={(value) => update("correo", value)} />}
                 </Field>
               </div>
               <div className="grid gap-3.5 sm:grid-cols-2">

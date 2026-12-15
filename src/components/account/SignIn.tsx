@@ -11,7 +11,9 @@ import { createClient } from "@/lib/supabase/client";
 import { publicSupabaseEnv } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 
+import { EmailSuggestion } from "./EmailSuggestion";
 import { GoogleButton } from "./GoogleButton";
+import { SpamTip } from "./SpamTip";
 import { Turnstile } from "./Turnstile";
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -257,6 +259,7 @@ export function SignInForm({
                 placeholder="tucorreo@ejemplo.com"
                 className={fieldClass}
               />
+              <EmailSuggestion email={email} onAccept={setEmail} />
             </label>
             <Turnstile action="acceso" onToken={onToken} resetKey={resetKey} />
             <button type="submit" disabled={busy !== null || !captchaReady} className={primaryClass}>
@@ -283,6 +286,7 @@ export function SignInForm({
             Enviamos un código a <strong className="text-foreground">{step.email}</strong>. Vence en {step.minutes}{" "}
             minutos. También puedes entrar con el botón del correo.
           </p>
+          <SpamTip className="mt-4" />
 
           <form onSubmit={onCode} noValidate className="mt-6 space-y-4">
             <label className="block">
@@ -306,14 +310,14 @@ export function SignInForm({
           </form>
 
           <div className="mt-5 text-center text-sm text-muted-foreground">
-            ¿No llegó? Revisa tu carpeta de spam o{" "}
+            ¿Tampoco está en spam?{" "}
             <button
               type="button"
               disabled={busy !== null || !canResend || !captchaReady}
               onClick={() => sendCode(step.email)}
               className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
             >
-              pide otro código
+              Pide otro código
             </button>
             .
           </div>

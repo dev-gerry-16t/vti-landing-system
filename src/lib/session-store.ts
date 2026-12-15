@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 import { firstName } from "@/lib/account";
 import { createClient } from "@/lib/supabase/client";
 
-/** Sesión del cliente para el encabezado. Lee la sesión local del navegador; no llama al servidor. */
+/** Sesión del cliente para el encabezado. Lee la sesión local del navegador. */
 export type SessionSummary = { signedIn: boolean; name: string | null; email: string | null };
 
 const SIGNED_OUT: SessionSummary = { signedIn: false, name: null, email: null };
@@ -24,19 +24,31 @@ function summary(user: User | null): SessionSummary {
   return user ? { signedIn: true, name: firstName(user), email: user.email ?? null } : SIGNED_OUT;
 }
 
+// Quien entró por código no trae nombre en la cuenta. Si ya está ligada a un cliente con nombre,
+// se copia a la cuenta una vez; updateUser avisa (USER_UPDATED) y el encabezado se actualiza.
+const filled = new Set<string>();
+function fillName(supabase: NonNullable<ReturnType<typeof createClient>>, user: User | null) {
+  if (!user || firstName(user) || filled.has(user.id)) return;
+  filled.add(user.id);
+  // Fuera del aviso de Auth: llamar a Supabase dentro de onAuthStateChange puede trabarse.
+  window.setTimeout(async () => {
+    const { data } = await supabase.rpc("my_customer");
+    const name = (data as { name?: string | null } | null)?.name?.trim();
+    if (name) await supabase.auth.updateUser({ data: { full_name: name } });
+  }, 0);
+}
+
 function start() {
   if (started) return;
   started = true;
   const supabase = createClient();
   if (!supabase) return;
-  supabase.auth.getSession().then(({ data }) => {
-    const user = data.session?.user ?? null;
+  const onUser = (user: User | null) => {
     set(summary(user));
-  });
-  supabase.auth.onAuthStateChange((_event, session) => {
-    const user = session?.user ?? null;
-    set(summary(user));
-  });
+    fillName(supabase, user);
+  };
+  supabase.auth.getSession().then(({ data }) => onUser(data.session?.user ?? null));
+  supabase.auth.onAuthStateChange((_event, session) => onUser(session?.user ?? null));
 }
 
 function subscribe(listener: () => void) {

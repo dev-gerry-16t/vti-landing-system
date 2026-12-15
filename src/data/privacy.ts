@@ -31,7 +31,7 @@ export const privacySections: PrivacySection[] = [
         list: [
           "Formulario de contacto del sitio: nombre, empresa (opcional), ciudad y estado, número de WhatsApp, tipo de cliente, productos de interés y el mensaje que escribas. El formulario no guarda tus datos en el sitio: arma un mensaje que tú envías por WhatsApp.",
           "Chat con Vale, nuestra asesora automatizada: los mensajes que escribas en la conversación.",
-          "Tu cuenta de cliente en el sitio: correo electrónico y, si entras con Google, el nombre y la foto de perfil que Google comparte con nosotros. No usamos contraseñas: entras con Google o con un código que te enviamos por correo.",
+          "Tu cuenta de cliente en el sitio: correo electrónico y, si entras con Google, el nombre y la foto de perfil que Google comparte con nosotros. Cuando cotizas con tu cuenta, guardamos en ella tu nombre, WhatsApp, empresa y ciudad para no volver a pedírtelos. No usamos contraseñas: entras con Google o con un código que te enviamos por correo.",
           "WhatsApp, teléfono, correo electrónico, redes sociales o visita a sucursal: nombre, teléfono, correo electrónico y los datos de tu pedido.",
           "Cotizaciones, pedidos y envíos: nombre o razón social, teléfono, correo electrónico, domicilio de entrega y datos de la persona que recibe.",
           "Facturación: nombre o razón social, RFC, régimen fiscal, código postal del domicilio fiscal, uso del CFDI y correo electrónico.",

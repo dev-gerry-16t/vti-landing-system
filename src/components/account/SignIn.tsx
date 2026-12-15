@@ -68,6 +68,18 @@ export function SignIn() {
   const [error, setError] = useState<string | null>(notice ?? null);
   const [canResend, setCanResend] = useState(false);
 
+  // Next guarda la página al navegar (Activity): sin esto, al cerrar sesión y volver
+  // aparecería el código anterior. Se limpia al entrar.
+  function resetForm() {
+    setStep({ kind: "email" });
+    setEmail("");
+    setCode("");
+    setError(null);
+    setBusy(null);
+    setCanResend(false);
+    setResetKey((k) => k + 1);
+  }
+
   const onToken = useCallback((value: string | null) => setToken(value), []);
   const captchaReady = Boolean(token) || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -120,6 +132,7 @@ export function SignIn() {
       return;
     }
     // La sesión ya está en las cookies: el servidor la lee al pedir la siguiente página.
+    resetForm();
     router.replace(next);
     router.refresh();
   }

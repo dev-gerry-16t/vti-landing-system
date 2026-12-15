@@ -16,6 +16,7 @@ export function SignOutButton({ className }: { className?: string }) {
     await createClient()?.auth.signOut();
     router.replace("/");
     router.refresh();
+    setBusy(false);
   }
 
   return (

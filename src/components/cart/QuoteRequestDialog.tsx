@@ -14,6 +14,7 @@ import { cart } from "@/lib/cart-store";
 import { money } from "@/lib/catalog";
 import {
   emptyQuoteRequest,
+  normalizeMxPhone,
   quoteErrorMessage,
   quotePayload,
   validateQuoteRequest,
@@ -59,6 +60,25 @@ function Field({
   );
 }
 
+/**
+ * Guarda en la cuenta lo que la persona escribió al cotizar, para no volver a pedírselo y para mostrar su
+ * nombre. Va en user_metadata (solo de esa cuenta). Si falla, no pasa nada: la cotización ya quedó.
+ */
+async function saveProfile(data: QuoteRequestData) {
+  const supabase = createClient();
+  if (!supabase) return;
+  const { data: current } = await supabase.auth.getUser();
+  const meta = current.user?.user_metadata ?? {};
+  const next = {
+    full_name: data.nombre,
+    whatsapp: normalizeMxPhone(data.whatsapp) ?? data.whatsapp,
+    company: data.empresa,
+    city: data.ciudad,
+  };
+  const changed = (Object.keys(next) as (keyof typeof next)[]).some((key) => (meta[key] ?? "") !== next[key]);
+  if (changed) await supabase.auth.updateUser({ data: next });
+}
+
 /** Lee la sesión y los datos guardados de la persona para llenar el formulario. */
 async function loadAccount(): Promise<{ account: Account; data: Partial<QuoteRequestData> }> {
   const supabase = createClient();
@@ -67,10 +87,15 @@ async function loadAccount(): Promise<{ account: Account; data: Partial<QuoteReq
   const session = sessionData.session;
   if (!session?.user.email) return { account: null, data: {} };
 
+  // Primero lo guardado en la cuenta (se guarda al cotizar); encima, el cliente ligado en la base.
   const meta = session.user.user_metadata ?? {};
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
   const data: Partial<QuoteRequestData> = {
     correo: session.user.email,
-    nombre: typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "",
+    nombre: text(meta.full_name) || text(meta.name),
+    whatsapp: text(meta.whatsapp),
+    empresa: text(meta.company),
+    ciudad: text(meta.city),
   };
   const { data: customer } = await supabase.rpc("my_customer");
   if (customer && typeof customer === "object") {
@@ -216,6 +241,7 @@ export function QuoteRequestDialog({
       }
       setResult(body as QuoteResult);
       cart.clear();
+      if (account) void saveProfile(checked.data);
     } catch {
       // Sin red: el carrito no se toca.
       setError("No hay conexión. Tu carrito sigue guardado; intenta de nuevo.");

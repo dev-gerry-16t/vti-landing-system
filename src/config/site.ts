@@ -6,12 +6,15 @@ export const site = {
   /** Número de WhatsApp en formato internacional, solo dígitos. */
   whatsappNumber: "525637081687",
   whatsappDisplay: "56 3708 1687",
-  phoneDisplay: "55 8099 2777",
-  phoneHref: "tel:+525580992777",
-  website: "valmartifragance.com",
-  websiteUrl: "https://valmartifragance.com",
+  phoneDisplay: "56 3708 1687",
+  phoneHref: "tel:+525637081687",
+  /** Teléfono en formato internacional para datos estructurados. */
+  phoneE164: "+525637081687",
+  website: "www.valmarti.com.mx",
+  websiteUrl: "https://www.valmarti.com.mx",
+  email: "contacto@valmarti.com.mx",
+  emailHref: "mailto:contacto@valmarti.com.mx",
   // Datos por confirmar con el cliente.
-  email: "[correo por confirmar]",
   address: "[dirección por confirmar]",
   socials: "[Facebook, Instagram, TikTok por confirmar]",
 } as const;

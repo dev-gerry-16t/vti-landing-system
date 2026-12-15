@@ -77,7 +77,11 @@ export function Footer() {
                     {site.website}
                   </a>
                 </li>
-                <li className="flex min-h-8 items-center text-sm text-primary-foreground/85">{site.email}</li>
+                <li>
+                  <a href={site.emailHref} className={linkClass}>
+                    {site.email}
+                  </a>
+                </li>
                 <li className="flex min-h-8 items-center text-sm text-primary-foreground/85">{site.address}</li>
               </ul>
             </div>

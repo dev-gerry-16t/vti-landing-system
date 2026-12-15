@@ -284,7 +284,7 @@ export function SignInForm({
           <h2 className="mt-4 font-display text-2xl font-bold text-primary">Revisa tu correo</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Enviamos un código a <strong className="text-foreground">{step.email}</strong>. Vence en {step.minutes}{" "}
-            minutos. También puedes entrar con el botón del correo.
+            minutos.
           </p>
           <SpamTip className="mt-4" />
 

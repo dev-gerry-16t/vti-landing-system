@@ -4,13 +4,16 @@ Sitio público en Next.js (App Router), TypeScript y Tailwind. Adapta el diseño
 
 ## Reglas
 
-- El número de WhatsApp, el teléfono y el armado de mensajes viven solo en `src/config/site.ts`. Toda cotización pasa por `quoteUrl()`.
+- El número de WhatsApp, el teléfono, la dirección y los enlaces de mapa de la sucursal, y el armado de mensajes viven solo en `src/config/site.ts`. Toda cotización pasa por `quoteUrl()`. El mapa de la sección Sucursal es el insertado oficial de Google (`/maps/embed?pb=…`, sin llave de API); `maps.google.com/maps?output=embed` no carga dentro de la página.
 - Los textos y listas de la landing (categorías, aromas, preguntas, pasos, testimonios) viven en `src/data/`. Los componentes solo los muestran.
+- Las reglas de marca (logotipo, paleta, proporción de color, tipografía y aplicaciones) están resumidas en `../Manual Identidad/MANUAL_DE_MARCA.md`, a partir del manual oficial `1_VALMARTI_Manual_de_Marca_oficial.pdf`. Léelo antes de cambiar colores, logos o tipografía.
 - Los colores de marca son tokens en `src/app/globals.css`. El texto sobre naranja usa `primary-deep`; el naranja pequeño usa `accent-ink`.
 - Los logos se muestran con `<img>` y no se recolorean. El motivo de esfera de puntos usa `Isotipo` o `DotSphere`.
-- La navegación, el pie y el botón de WhatsApp viven en el layout raíz. El catálogo usa el encabezado compacto.
+- La navegación, el pie y el botón de WhatsApp viven en el layout raíz. El encabezado es el mismo en todo el sitio: una barra azul con la marca, el buscador, Entrar y Carrito, y abajo la navegación. El buscador pide una vez `/api/buscar`, un índice ligero de los SKU publicados, y filtra en el navegador; cada resultado abre la ficha del SKU y Buscar abre `/catalogo?q=`. Entrar y Carrito todavía no hacen nada.
 - El catálogo lee `product_knowledge` en el servidor, con la llave anónima. Cada tarjeta es un SKU publicado. La línea Envases no se muestra. Los filtros, la búsqueda, el orden, la vista y el lote viven en la URL. Un SKU abre en `/catalogo/{categoría}/{sku}/{slug}`, con el slug guardado de ese SKU. La ficha se muestra en la página, debajo del encabezado azul y de las etiquetas de filtro y arriba de la cuadrícula, no en un modal, para que su contenido llegue en el HTML del servidor; muestra las demás presentaciones del mismo producto. Una etiqueta con el nombre del producto, junto a las de filtro, cierra la ficha. Los links a un SKU llevan los filtros de la URL, y cambiar un filtro con la ficha abierta solo cambia la cuadrícula. Cambiar de presentación actualiza esa dirección en el navegador, sin volver a cargar la ficha. La dirección canónica del SKU no lleva filtros. Debajo del precio, la guía publicada se abre en Qué es, Para qué sirve, Cómo se usa y Cómo se vende. Dosis, precauciones y rendimiento no se muestran. Al compartir un enlace, la vista previa usa la foto de ese SKU; si no hay foto, usa el logo de VALMARTI.
+- Envase a cambio: si el cliente trae su tambo, olla o porrón a la sucursal, paga solo el producto. Se anuncia en Mayoreo, en la sección Sucursal y en Preguntas frecuentes.
 - Elegir una presentación abre una cotización por WhatsApp. El carrito y el checkout quedan para una fase posterior.
+- El aviso de privacidad vive en `/aviso-de-privacidad`, con su texto en `src/data/privacy.ts`. El responsable de los datos (hoy una persona física con actividad empresarial) está en `site.legal`. Si el sitio empieza a recabar datos nuevos (cuentas, carrito, pagos, analítica), actualiza el aviso y su fecha.
 - El panel de administración de demostración no forma parte de este sitio. La administración real es el backoffice.
 
 <!-- BEGIN:nextjs-agent-rules -->

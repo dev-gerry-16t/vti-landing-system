@@ -4,12 +4,16 @@ import { quoteUrl, site } from "@/config/site";
 import { categories } from "@/data/categories";
 import { catalogHref } from "@/lib/catalog";
 
-import { Container, WhatsAppIcon } from "./primitives";
+import { Container, FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "./primitives";
+
+const socialIcons = { facebook: FacebookIcon, instagram: InstagramIcon, tiktok: TikTokIcon } as const;
 
 const company = [
   { label: "Nosotros", href: "/#nosotros" },
   { label: "Mayoreo", href: "/#mayoreo" },
   { label: "Cómo comprar", href: "/#como-comprar" },
+  { label: "Sucursal", href: "/#sucursal" },
+  { label: "Preguntas frecuentes", href: "/#preguntas" },
 ];
 
 const linkClass =
@@ -40,7 +44,7 @@ export function Footer() {
               <ul className="mt-4 grid grid-cols-1 gap-x-4">
                 {categories.map((c) => (
                   <li key={c.id}>
-                    <Link href={catalogHref()} className={linkClass}>
+                    <Link href={catalogHref(c.catalogSlug)} className={linkClass}>
                       {c.name}
                     </Link>
                   </li>
@@ -73,27 +77,54 @@ export function Footer() {
                   </a>
                 </li>
                 <li>
-                  <a href={site.websiteUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                    {site.website}
-                  </a>
-                </li>
-                <li>
                   <a href={site.emailHref} className={linkClass}>
                     {site.email}
                   </a>
                 </li>
-                <li className="flex min-h-8 items-center text-sm text-primary-foreground/85">{site.address}</li>
+                <li className="mt-2">
+                  <a
+                    href={site.branch.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-primary-foreground/85 underline-offset-4 hover:text-primary-foreground hover:underline"
+                  >
+                    {site.address}
+                  </a>
+                </li>
               </ul>
             </div>
             <div>
               <h2 className={titleClass}>Redes sociales</h2>
-              <p className="mt-4 text-sm text-primary-foreground/85">{site.socials}</p>
+              <ul className="mt-4 space-y-2">
+                {site.socials.map((social) => {
+                  const Icon = socialIcons[social.id];
+                  return (
+                    <li key={social.id}>
+                      <a
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${social.name} de VALMARTI: ${social.handle}`}
+                        className="group inline-flex min-h-11 items-center gap-3 text-sm text-primary-foreground/85 hover:text-primary-foreground"
+                      >
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary-foreground/25 transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-primary-deep">
+                          <Icon className="size-[18px]" />
+                        </span>
+                        {social.name}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </div>
         </div>
 
         <p className="mt-14 border-t border-primary-foreground/15 pt-6 text-sm text-primary-foreground/85">
-          © 2026 VALMARTI · Soluciones Químicas · Aviso de privacidad
+          © 2026 VALMARTI · Soluciones Químicas ·{" "}
+          <Link href="/aviso-de-privacidad" className="underline-offset-4 hover:text-primary-foreground hover:underline">
+            Aviso de privacidad
+          </Link>
         </p>
       </Container>
     </footer>

@@ -4,6 +4,7 @@ import { ContactForm, FinalCta } from "@/components/landing/Contact";
 import { Hero, Stats } from "@/components/landing/Hero";
 import { Aromas, Products } from "@/components/landing/Products";
 import {
+  Branch,
   Coverage,
   Faq,
   HowToBuy,
@@ -35,6 +36,28 @@ export default function HomePage() {
     telephone: site.phoneE164,
     email: site.email,
     areaServed: { "@type": "Country", name: "México" },
+    sameAs: site.socials.map((social) => social.href),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.branch.street,
+      addressLocality: site.branch.city,
+      addressRegion: site.branch.state,
+      postalCode: site.branch.postalCode,
+      addressCountry: "MX",
+    },
+    openingHoursSpecification: site.branch.hours.flatMap((row) =>
+      row.spans.map(([opens, closes]) => ({
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: row.schemaDays,
+        opens,
+        closes,
+      })),
+    ),
+    location: {
+      "@type": "Place",
+      geo: { "@type": "GeoCoordinates", latitude: site.branch.lat, longitude: site.branch.lng },
+      hasMap: site.branch.mapsUrl,
+    },
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -65,6 +88,7 @@ export default function HomePage() {
         <WhyUs />
         <HowToBuy />
         <Coverage />
+        <Branch />
         <Testimonials />
         <Faq />
         <FinalCta />

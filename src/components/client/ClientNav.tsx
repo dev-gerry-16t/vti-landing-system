@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShoppingCart } from "lucide-react";
 
+import { SignOutButton } from "@/components/account/SignOutButton";
 import { clientNavigation } from "@/data/client";
 import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,7 @@ export function ClientNav() {
           <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-primary-deep">{items.length}</span>
         )}
       </Link>
+      <SignOutButton variant="nav" className="text-muted-foreground lg:mt-2" />
     </nav>
   );
 }

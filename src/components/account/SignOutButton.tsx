@@ -7,7 +7,14 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
-export function SignOutButton({ className }: { className?: string }) {
+const variants = {
+  button:
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-white px-5 font-display text-sm font-semibold text-primary transition-colors hover:bg-mist",
+  // Igual que un renglón del menú del panel.
+  nav: "flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-primary transition-colors hover:bg-background",
+};
+
+export function SignOutButton({ className, variant = "button" }: { className?: string; variant?: keyof typeof variants }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +32,8 @@ export function SignOutButton({ className }: { className?: string }) {
       onClick={onClick}
       disabled={busy}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-white px-5 font-display text-sm font-semibold text-primary transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50",
+        variants[variant],
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50",
         className,
       )}
     >

@@ -97,6 +97,8 @@ async function loadAccount(): Promise<{ account: Account; data: Partial<QuoteReq
     empresa: text(meta.company),
     ciudad: text(meta.city),
   };
+  // Spec 037: al entrar desde el carrito, liga lo que el chat guardó con este correo.
+  await supabase.rpc("claim_my_customer");
   const { data: customer } = await supabase.rpc("my_customer");
   if (customer && typeof customer === "object") {
     const c = customer as { name?: string | null; phone?: string | null; company?: string | null; city?: string | null };

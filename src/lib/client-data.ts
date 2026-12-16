@@ -23,6 +23,9 @@ export const loadAccount = cache(async (): Promise<ClientAccount | null> => {
   const user = data.user;
   if (!user?.email) return null;
 
+  // Spec 037: liga las cotizaciones y la persona que el chat o un vendedor guardaron con este correo.
+  // Es idempotente; si falla, el panel sigue con lo que ya está ligado.
+  await supabase.rpc("claim_my_customer");
   const { data: row } = await supabase.rpc("my_customer");
   const customer = parseCustomer(row, user.email);
   const meta = user.user_metadata ?? {};

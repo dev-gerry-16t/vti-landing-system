@@ -14,9 +14,9 @@ export const site = {
   websiteUrl: "https://www.valmarti.com.mx",
   email: "contacto@valmarti.com.mx",
   emailHref: "mailto:contacto@valmarti.com.mx",
-  /** Webhook del chat de Vale, la asesora en n8n (VALMARTI | Asesor comercial). */
+  /** Webhook del chat de Marti en n8n (VALMARTI | Marti · Canal web, que llama al núcleo con canal WEB). */
   chatWebhookUrl:
-    "https://sofwebsolutions.app.n8n.cloud/webhook/68670b91-79eb-42dc-8420-6837773d020f/chat",
+    "https://sofwebsolutions.app.n8n.cloud/webhook/b3e17d1f-6c53-4bd8-8981-541214209d02/chat",
   /** Sucursal: dirección, coordenadas de la ficha de Google Maps y enlaces del mapa. */
   address: "Av. Acueducto 35, Panorámica, 55036 Ecatepec de Morelos, Méx.",
   branch: {

@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Lista de SKU inválida" }, { status: 400 });
   }
 
-  const catalog = await getCatalogProducts();
+  const catalog = await getCatalogProducts({ fresh: true });
   if (catalog.status !== "ok") {
     return Response.json({ error: "Catálogo no disponible" }, { status: 503 });
   }

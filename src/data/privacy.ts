@@ -30,7 +30,7 @@ export const privacySections: PrivacySection[] = [
       {
         list: [
           "Formulario de contacto del sitio: nombre, empresa (opcional), ciudad y estado, número de WhatsApp, tipo de cliente, productos de interés y el mensaje que escribas. El formulario no guarda tus datos en el sitio: arma un mensaje que tú envías por WhatsApp.",
-          "Chat con Vale, nuestra asesora automatizada: los mensajes que escribas en la conversación.",
+          "Chat con Marti, nuestro asesor automatizado: los mensajes que escribas en la conversación.",
           "Tu cuenta de cliente en el sitio: correo electrónico y, si entras con Google, el nombre y la foto de perfil que Google comparte con nosotros. Cuando cotizas con tu cuenta, guardamos en ella tu nombre, WhatsApp, empresa y ciudad para no volver a pedírtelos. No usamos contraseñas: entras con Google o con un código que te enviamos por correo.",
           "WhatsApp, teléfono, correo electrónico, redes sociales o visita a sucursal: nombre, teléfono, correo electrónico y los datos de tu pedido.",
           "Cotizaciones, pedidos y envíos: nombre o razón social, teléfono, correo electrónico, domicilio de entrega y datos de la persona que recibe.",
@@ -90,10 +90,10 @@ export const privacySections: PrivacySection[] = [
   },
   {
     id: "chat",
-    title: "5. El chat con Vale",
+    title: "5. El chat con Marti",
     blocks: [
       {
-        p: "Vale es una asesora automatizada, basada en inteligencia artificial, que responde preguntas sobre productos y cotizaciones. Sus respuestas son orientativas: los precios, la existencia y las condiciones se confirman con un asesor de VALMARTI.",
+        p: "Marti es un asesor automatizado, basado en inteligencia artificial, que responde preguntas sobre productos y cotizaciones. Sus respuestas son orientativas: los precios, la existencia y las condiciones se confirman con un asesor de VALMARTI.",
       },
       {
         p: "Mientras tengas la pestaña abierta, la conversación se guarda en tu navegador para que no se pierda al cambiar de página. Se borra al cerrar la pestaña. Los mensajes también se envían a nuestros proveedores del chat para generar la respuesta y dar seguimiento a tu solicitud.",

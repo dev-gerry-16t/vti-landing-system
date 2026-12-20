@@ -7,7 +7,7 @@ import { Isotipo } from "@/components/brand/Isotipo";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-// Chat con Vale, la asesora de n8n. Habla con el webhook del Chat Trigger (modo embebido, con streaming).
+// Chat con Marti, el asesor de n8n. Habla con el webhook del canal web; la respuesta llega completa (JSON con output).
 // La conversación vive en sessionStorage: sobrevive a cambiar de página, no a cerrar la pestaña.
 
 type Message = { role: "user" | "bot"; text: string };
@@ -15,7 +15,7 @@ type Message = { role: "user" | "bot"; text: string };
 const STORAGE_KEY = "valmarti-chat";
 const GREETING: Message = {
   role: "bot",
-  text: "Hola, soy Vale, asesora de VALMARTI. ¿Qué producto busca o qué quiere preparar?",
+  text: "Hola, soy Marti, asesor de VALMARTI. ¿Qué producto busca o qué quiere preparar?",
 };
 const ERROR_TEXT = `No pude responder en este momento. Inténtelo de nuevo o escríbanos por WhatsApp al ${site.whatsappDisplay}.`;
 
@@ -168,7 +168,7 @@ export function ChatAdvisor() {
       {open && state && (
         <div
           role="dialog"
-          aria-label="Chat con Vale, asesora de VALMARTI"
+          aria-label="Chat con Marti, asesor de VALMARTI"
           className="fixed inset-x-0 bottom-0 z-60 flex h-[85dvh] flex-col overflow-hidden rounded-t-2xl bg-card text-card-foreground shadow-2xl ring-1 ring-black/5 sm:inset-x-auto sm:right-6 sm:bottom-40 sm:h-[min(600px,calc(100dvh-12rem))] sm:w-[380px] sm:rounded-2xl"
         >
           <div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground">
@@ -176,8 +176,8 @@ export function ChatAdvisor() {
               <Isotipo className="size-6 text-accent" />
             </span>
             <div className="flex-1 leading-tight">
-              <p className="font-display text-sm font-semibold">Vale · VALMARTI</p>
-              <p className="text-xs text-primary-foreground/80">Asesora de ventas en línea</p>
+              <p className="font-display text-sm font-semibold">Marti · VALMARTI</p>
+              <p className="text-xs text-primary-foreground/80">Asesor de ventas en línea</p>
             </div>
             <button
               type="button"
@@ -202,7 +202,7 @@ export function ChatAdvisor() {
                   {m.text ? (
                     <MessageText text={m.text} />
                   ) : (
-                    <span className="flex gap-1 py-1.5" aria-label="Vale está escribiendo">
+                    <span className="flex gap-1 py-1.5" aria-label="Marti está escribiendo">
                       <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
                       <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
                       <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
@@ -251,7 +251,7 @@ export function ChatAdvisor() {
           if (!state) setState(loadState());
           setOpen((v) => !v);
         }}
-        aria-label={open ? "Cerrar chat con Vale" : "Abrir chat con Vale, asesora con inteligencia artificial"}
+        aria-label={open ? "Cerrar chat con Marti" : "Abrir chat con Marti, asesor con inteligencia artificial"}
         aria-expanded={open}
         className="group fixed right-4 bottom-22 z-50 flex items-center gap-3 sm:right-6 sm:bottom-24"
       >
@@ -259,7 +259,7 @@ export function ChatAdvisor() {
           role="tooltip"
           className="pointer-events-none hidden rounded-full bg-primary px-4 py-2 font-display text-sm font-medium text-primary-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:block"
         >
-          Pregúntale a Vale, asesora con IA
+          Pregúntale a Marti, asesor con IA
         </span>
         <span
           className={cn(

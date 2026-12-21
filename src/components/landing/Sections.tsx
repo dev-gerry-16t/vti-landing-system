@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { ArrowUpRight, Check, Clock, MapPin, Navigation, Phone, Quote, Recycle } from "lucide-react";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -21,7 +21,8 @@ import { cn } from "@/lib/utils";
 
 import { Container, Cta, Reveal, SectionHeading, WhatsAppIcon } from "./primitives";
 
-export function Wholesale() {
+/** `skus`: el carrusel de SKU de mayoreo, que se arma en el servidor (spec 010). */
+export function Wholesale({ skus }: { skus?: ReactNode }) {
   return (
     <section id="mayoreo" className="bg-soft-orange py-20 lg:py-28">
       <Container>
@@ -72,6 +73,7 @@ export function Wholesale() {
             </Reveal>
           ))}
         </div>
+        {skus}
         <Reveal className="mt-5">
           <aside
             aria-labelledby="envase-titulo"

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { ContactForm, FinalCta } from "@/components/landing/Contact";
 import { Hero, Stats } from "@/components/landing/Hero";
 import { Aromas, Products } from "@/components/landing/Products";
+import { WholesaleSkus } from "@/components/landing/WholesaleSkus";
 import {
   Branch,
   Coverage,
@@ -83,7 +85,13 @@ export default function HomePage() {
         <Stats />
         <Products />
         <Aromas />
-        <Wholesale />
+        <Wholesale
+          skus={
+            <Suspense fallback={null}>
+              <WholesaleSkus />
+            </Suspense>
+          }
+        />
         <Industries />
         <WhyUs />
         <HowToBuy />

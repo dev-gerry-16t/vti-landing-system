@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { money, presentation, skuHref, type CatalogSearch, type Product, type Variant } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { AddToCartButton } from "./AddToCartButton";
 import { ProductVisual } from "./ProductVisual";
 
 export function ProductCard({
@@ -68,14 +69,13 @@ export function ProductCard({
           <p className="mt-1 min-h-4 text-[10px] text-muted-foreground">
             {cheapest?.precio_antes_de_iva ? "Antes de IVA" : "IVA por confirmar"}
           </p>
-          <Link
-            href={href}
-            scroll={false}
-            className="mt-3 flex min-h-11 w-full items-center justify-between gap-1 rounded-full bg-soft-orange px-3 font-display text-[11px] font-semibold text-primary transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring sm:text-xs"
-          >
-            Cotizar
-            <ChevronRight className="size-4 shrink-0" />
-          </Link>
+          {cheapest && (
+            <AddToCartButton
+              product={product}
+              variant={cheapest}
+              className="mt-3 w-full px-3 text-[11px] sm:text-xs"
+            />
+          )}
         </div>
       </div>
     </article>

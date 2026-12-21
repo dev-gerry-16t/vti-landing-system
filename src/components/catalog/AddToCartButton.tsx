@@ -54,7 +54,7 @@ export function AddToCartButton({
         onClick={add}
         aria-label={`Agregar ${product.nombre} al carrito`}
         className={cn(
-          "flex min-h-11 items-center justify-center gap-1.5 rounded-full font-display font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+          "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full font-display font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring",
           added === null ? "bg-soft-orange text-primary hover:bg-accent" : "bg-primary text-primary-foreground",
           className,
         )}

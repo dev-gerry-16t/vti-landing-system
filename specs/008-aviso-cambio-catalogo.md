@@ -1,6 +1,6 @@
 # Spec 008 — El catálogo se actualiza al guardar en el backoffice
 
-Estado: borrador (pendiente importante; el dueño pidió anotarlo, 20 dic 2026)
+Estado: borrador (pendiente importante; el dueño eligió el aviso desde la base, 20 dic 2026)
 Depende de: la caché del catálogo (spec 006). Necesita un spec de base en `vti-database-system/specs`.
 
 Cuando el backoffice cambia un precio, publica o despublica un SKU, o edita la guía de un producto, la landing borra la caché del catálogo. El cambio se ve en la siguiente visita, sin esperar los 5 minutos.
@@ -17,9 +17,12 @@ Desde el spec 006 el catálogo se guarda 5 minutos en el servidor. Un precio nue
    - Alternativa: que el backoffice llame la ruta después de guardar en `product-editor.tsx`. Es más simple, pero no avisa de los cambios hechos fuera del backoffice.
 3. Si el aviso falla, la caché de 5 minutos queda como respaldo. Nada se rompe; el cambio solo tarda más en verse.
 
+## Decisiones
+
+1. Avisa la base, con el trigger y `pg_net`, no el backoffice (dueño, 20 dic 2026).
+
 ## Por decidir
 
-- Si se usa el trigger de base (recomendado) o la llamada desde el backoffice.
 - Si se mantiene la caché de 5 minutos como respaldo o se alarga, por ejemplo a 1 hora, ahora que hay aviso.
 
 ## Qué no entra

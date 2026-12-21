@@ -20,3 +20,4 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [008-aviso-cambio-catalogo.md](008-aviso-cambio-catalogo.md) | Pendiente importante: borrar la caché del catálogo cuando el backoffice guarda un cambio | borrador |
 | [009-boton-mayoreo.md](009-boton-mayoreo.md) | Tarjeta «Mayoreo» junto a las líneas, que borra los filtros y muestra todo el mayoreo; se quita «Tipo de venta» | implementado |
 | [010-carrusel-mayoreo.md](010-carrusel-mayoreo.md) | Carrusel de SKU de mayoreo en la sección «Mayoreo» de la portada | implementado |
+| [011-busqueda-fuera-del-filtro.md](011-busqueda-fuera-del-filtro.md) | Con 0 resultados por un filtro, dice en qué categorías sí está lo que se busca; el contador dice dónde se busca | implementado |

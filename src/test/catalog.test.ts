@@ -7,6 +7,7 @@ import {
   productSchema,
   quantityValue,
   safeLimit,
+  searchElsewhere,
   searchSchema,
   validateCatalogSearch,
 } from "@/lib/catalog";
@@ -25,6 +26,21 @@ describe("Catálogo VALMARTI", () => {
   it("conserva claves con ceros iniciales y busca por clave", () => {
     expect(getProducts(products, filters({ q: "008" })).map((p) => p.nombre)).toEqual(["Alaska"]);
     expect(getProducts(products, filters({ q: "591" })).map((p) => p.nombre)).toEqual(["212"]);
+  });
+  it("spec 011: busca lo mismo fuera de la categoría y agrupa por categoría", () => {
+    const bambu = products.find((p) => p.id === "ESH-024")!;
+    expect(getProducts(products, filters({ q: "bambu" }), "colorantes")).toEqual([]);
+    expect(searchElsewhere(products, "bambu")).toEqual({
+      total: 1,
+      categories: [{ slug: bambu.categoria_slug, name: bambu.categoria, count: 1 }],
+    });
+    const all = searchElsewhere(products, "a");
+    expect(all.categories.reduce((sum, c) => sum + c.count, 0)).toBe(all.total);
+    expect(all.categories.map((c) => c.count)).toEqual([...all.categories.map((c) => c.count)].sort((x, y) => y - x));
+  });
+  it("spec 011: sin texto o sin coincidencias no sugiere nada", () => {
+    expect(searchElsewhere(products, "  ")).toEqual({ total: 0, categories: [] });
+    expect(searchElsewhere(products, "zzzz-no-existe")).toEqual({ total: 0, categories: [] });
   });
   it("filtra por categoría real del CSV", () => {
     expect(getProducts(products, defaultCatalogSearch, "colorantes").map((p) => p.nombre)).toEqual(["Azul"]);

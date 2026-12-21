@@ -27,6 +27,7 @@ import {
   presentation,
   quantityValue,
   safeLimit,
+  searchElsewhere,
   siblingVariants,
   skuDocumentTitle,
   skuHref,
@@ -234,6 +235,20 @@ export function CatalogPage({
   }, [shownSku]);
   const results = getProducts(products, search, category);
   const limit = safeLimit(search.limit, results.length);
+  // Spec 011: si un filtro esconde lo que se busca, se dice dónde sí está.
+  const otherFilters = [search.line, search.sale, search.unit, search.min, search.max].filter(Boolean).length;
+  const filtered = Boolean(category) || otherFilters > 0;
+  const scope =
+    category && otherFilters === 0
+      ? `en ${categoryInfo?.name}`
+      : !category && otherFilters === 1 && search.line
+        ? `en ${search.line}`
+        : !category && otherFilters === 1 && search.sale === "wholesale"
+          ? "en Mayoreo"
+          : "con los filtros que elegiste";
+  const elsewhere =
+    results.length === 0 && filtered ? searchElsewhere(products, search.q) : { total: 0, categories: [] };
+  const keepView = { q: search.q, view: search.view, sort: search.sort };
   const prices = products.flatMap((p) => p.variantes.map((v) => v.precio));
   const maxPrice = Math.ceil(prices.length ? Math.max(...prices) : 0);
   const active = [
@@ -373,7 +388,7 @@ export function CatalogPage({
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
               <p role="status" className="font-display text-xs text-muted-foreground">
                 <strong className="font-semibold text-primary">{results.length}</strong> presentaciones
-                {search.line ? ` · ${search.line}` : ""}
+                {filtered ? ` ${scope}` : ""}
               </p>
               <div className="flex items-center gap-2">
                 <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
@@ -493,7 +508,40 @@ export function CatalogPage({
               </div>
             )}
             <div id="lista" className="scroll-mt-28" />
-            {results.length === 0 ? (
+            {results.length === 0 && elsewhere.total > 0 ? (
+              <div className="py-16 text-center">
+                <Isotipo className="mx-auto size-20 text-accent" />
+                <h2 className="mt-6 text-2xl font-semibold text-primary">
+                  «{search.q.trim()}» no está {scope}
+                </h2>
+                <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
+                  Sí lo tenemos: encontramos {elsewhere.total}{" "}
+                  {elsewhere.total === 1 ? "presentación" : "presentaciones"} en otras partes del catálogo.
+                </p>
+                <ul className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-2">
+                  {elsewhere.categories.map((item) => (
+                    <li key={item.slug}>
+                      <Link
+                        href={catalogHref(item.slug, keepView)}
+                        className="flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-xs text-primary hover:border-primary/40"
+                      >
+                        {item.name}
+                        <span className="font-semibold">{item.count}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 flex justify-center">
+                  <Link
+                    href={catalogHref(undefined, keepView)}
+                    className="flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 font-display text-xs font-semibold text-accent-foreground"
+                  >
+                    Ver {elsewhere.total === 1 ? "el resultado" : `los ${elsewhere.total} resultados`}
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </div>
+              </div>
+            ) : results.length === 0 ? (
               <div className="py-20 text-center">
                 <Isotipo className="mx-auto size-20 text-accent" />
                 <h2 className="mt-6 text-2xl font-semibold text-primary">{catalogCopy.empty}</h2>

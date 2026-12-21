@@ -14,7 +14,6 @@ import {
 import { catalogHref, eligibleVariants, searchSchema, type Product } from "@/lib/catalog";
 
 const search = searchSchema.parse({ sale: "wholesale" });
-const wholesaleHref = catalogHref(undefined, { sale: "wholesale" });
 
 export function WholesaleCarousel({ products }: { products: Product[] }) {
   return (
@@ -36,20 +35,14 @@ export function WholesaleCarousel({ products }: { products: Product[] }) {
         {products.map((product) => (
           <CarouselItem
             key={product.id}
-            className="flex basis-[62%] pl-4 sm:basis-1/3 md:basis-1/4 lg:basis-1/5"
+            className="basis-[62%] pl-4 sm:basis-1/3 md:basis-1/4 lg:basis-1/5"
           >
-            <ProductCard
-              product={product}
-              variants={eligibleVariants(product, search)}
-              search={search}
-              moreHref={wholesaleHref}
-              className="w-full"
-            />
+            <ProductCard product={product} variants={eligibleVariants(product, search)} search={search} />
           </CarouselItem>
         ))}
       </CarouselContent>
       <Link
-        href={wholesaleHref}
+        href={catalogHref(undefined, { sale: "wholesale" })}
         className="mt-6 inline-flex items-center gap-1.5 font-display text-sm font-semibold text-primary underline underline-offset-4"
       >
         Ver todo el mayoreo en el catálogo

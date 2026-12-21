@@ -20,10 +20,7 @@ Desde el spec 006 el catálogo se guarda 5 minutos en el servidor. Un precio nue
 ## Decisiones
 
 1. Avisa la base, con el trigger y `pg_net`, no el backoffice (dueño, 20 dic 2026).
-
-## Por decidir
-
-- Si se mantiene la caché de 5 minutos como respaldo o se alarga, por ejemplo a 1 hora, ahora que hay aviso.
+2. Por ahora la caché sigue en 5 minutos. Cuando el aviso funcione, se alarga a 1 hora (perfil `catalogo` en `next.config.ts`; dueño, 20 dic 2026).
 
 ## Qué no entra
 

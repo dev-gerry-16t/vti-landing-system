@@ -17,3 +17,4 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [005-cotizacion-publica.md](005-cotizacion-publica.md) | La cotización pública pasa del backoffice (`/c/`) a la landing (`/cotizaciones/{código}`) | implementado |
 | [006-cache-catalogo.md](006-cache-catalogo.md) | El catálogo se guarda 5 minutos en el servidor; el carrito sigue leyendo el precio al momento | implementado |
 | [007-agregar-desde-catalogo.md](007-agregar-desde-catalogo.md) | La tarjeta y el renglón de la lista agregan al carrito en lugar de «Cotizar» | implementado |
+| [008-aviso-cambio-catalogo.md](008-aviso-cambio-catalogo.md) | Pendiente importante: borrar la caché del catálogo cuando el backoffice guarda un cambio | borrador |

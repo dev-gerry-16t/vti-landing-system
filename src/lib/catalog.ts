@@ -144,6 +144,25 @@ export function getProducts(products: Product[], filters: CatalogSearch, categor
   return results;
 }
 
+/**
+ * Spec 011: la misma búsqueda en todo el catálogo, sin categoría ni filtros,
+ * agrupada por categoría. Sirve para avisar cuando un filtro esconde lo que se busca.
+ */
+export function searchElsewhere(products: Product[], q: string) {
+  if (!normalizeText(q)) return { total: 0, categories: [] };
+  const found = getProducts(products, { ...defaultCatalogSearch, q });
+  const groups = new Map<string, { slug: string; name: string; count: number }>();
+  for (const p of found) {
+    const group = groups.get(p.categoria_slug) ?? { slug: p.categoria_slug, name: p.categoria, count: 0 };
+    group.count += 1;
+    groups.set(p.categoria_slug, group);
+  }
+  const categories = [...groups.values()].sort(
+    (a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"),
+  );
+  return { total: found.length, categories };
+}
+
 export const getProductBySlug = (products: Product[], slug: string) =>
   products.find((p) => p.slug === slug);
 export const getCategories = () => catalogCategories;

@@ -43,7 +43,7 @@ export function CatalogFilters({
       <nav aria-label="Categorías del catálogo" className="space-y-3">
         <p className="font-display text-xs font-semibold uppercase tracking-widest text-primary">Categorías</p>
         <Link
-          href={catalogHref(undefined, { ...search, line: "", limit: 24 })}
+          href={catalogHref(undefined, { ...search, line: "", sale: "", limit: 24 })}
           onClick={onClose}
           className={cn(
             "flex min-h-11 items-center justify-between rounded-xl px-3 text-xs",
@@ -74,7 +74,7 @@ export function CatalogFilters({
                 .map((c) => (
                   <li key={c.slug}>
                     <Link
-                      href={catalogHref(c.slug, { ...search, line: "", limit: 24 })}
+                      href={catalogHref(c.slug, { ...search, line: "", sale: "", limit: 24 })}
                       onClick={onClose}
                       aria-current={category === c.slug ? "page" : undefined}
                       className={cn(
@@ -95,25 +95,6 @@ export function CatalogFilters({
           </details>
         ))}
       </nav>
-      <fieldset className="border-t border-border pt-5">
-        <legend className="pt-5 font-display text-xs font-semibold text-primary">Tipo de venta</legend>
-        <div className="mt-3 space-y-2">
-          {[
-            { value: "retail", label: "Menudeo" },
-            { value: "wholesale", label: "Mayoreo" },
-          ].map((item) => (
-            <label key={item.value} className="flex min-h-9 cursor-pointer items-center gap-3 text-xs text-foreground">
-              <input
-                type="checkbox"
-                checked={search.sale === item.value}
-                onChange={() => onChange({ sale: search.sale === item.value ? "" : item.value })}
-                className="size-4 accent-primary"
-              />
-              {item.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
       <fieldset className="border-t border-border pt-5">
         <legend className="pt-5 font-display text-xs font-semibold text-primary">Unidad</legend>
         <div className="mt-3 flex gap-2">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Boxes,
   ChevronRight,
   Grid2X2,
   List,
@@ -125,6 +126,8 @@ export function CatalogPage({
       }
     : undefined;
   const lineCount = (name: string) => products.filter((p) => p.linea === name).length;
+  const wholesaleCount = products.filter((p) => p.variantes.some((v) => v.mayoreo)).length;
+  const wholesaleActive = search.sale === "wholesale";
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [draftQuery, setDraftQuery] = useState(search.q);
   const draftQueryRef = useRef(search.q);
@@ -189,6 +192,18 @@ export function CatalogPage({
       return;
     }
     onChange(patch, clearCategory);
+  };
+  /** Tarjeta «Mayoreo» (spec 009): borra los demás filtros y muestra solo el mayoreo. */
+  const toggleWholesale = () => {
+    if (wholesaleActive) {
+      changeFilters({ sale: "" });
+      return;
+    }
+    if (searchTimerRef.current !== null) window.clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = null;
+    draftQueryRef.current = "";
+    setDraftQuery("");
+    onChange({ q: "", line: "", unit: "", min: "", max: "", sale: "wholesale", limit: 24 }, true);
   };
   const [activeSku, setActiveSku] = useState(openedSku);
   const [seenSku, setSeenSku] = useState(openedSku);
@@ -292,12 +307,12 @@ export function CatalogPage({
           </div>
         </section>
 
-        <div className="-mx-5 flex gap-3 overflow-x-auto px-5 py-6 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 sm:py-8">
+        <div className="-mx-5 flex gap-3 overflow-x-auto px-5 py-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 sm:py-8 lg:grid-cols-4">
           {catalogLines.map((line) => (
             <button
               key={line.name}
               aria-pressed={search.line === line.name}
-              onClick={() => changeFilters({ line: search.line === line.name ? "" : line.name }, true)}
+              onClick={() => changeFilters({ line: search.line === line.name ? "" : line.name, sale: "" }, true)}
               className={cn(
                 "flex min-w-44 shrink-0 items-center gap-3 rounded-2xl border px-4 py-4 text-left transition-colors sm:min-w-0",
                 search.line === line.name
@@ -314,6 +329,22 @@ export function CatalogPage({
               </span>
             </button>
           ))}
+          <button
+            aria-pressed={wholesaleActive}
+            onClick={toggleWholesale}
+            className={cn(
+              "flex min-w-44 shrink-0 items-center gap-3 rounded-2xl border px-4 py-4 text-left transition-colors sm:min-w-0",
+              wholesaleActive ? "border-primary bg-soft-orange" : "border-border bg-background hover:border-primary/30",
+            )}
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-mist text-primary">
+              <Boxes className="size-5" strokeWidth={1.5} />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-display text-xs font-semibold text-primary sm:text-sm">Mayoreo</span>
+              <span className="mt-1 block text-[10px] text-muted-foreground">{wholesaleCount} presentaciones</span>
+            </span>
+          </button>
         </div>
         <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
           <aside className="hidden lg:block">

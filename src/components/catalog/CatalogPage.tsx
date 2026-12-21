@@ -36,6 +36,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const SEARCH_DELAY_MS = 300;
+import { AddToCartButton } from "./AddToCartButton";
 import { CatalogFilters } from "./CatalogFilters";
 import { ProductCard } from "./ProductCard";
 import { ProductDetail } from "./ProductDetail";
@@ -96,15 +97,13 @@ function ProductRow({
         onChange={(e) => setQuantity(quantityValue(Number(e.target.value)))}
         className="ml-[60px] min-h-11 w-16 rounded-full border border-input bg-background text-center text-sm outline-ring sm:ml-0"
       />
-      <Cta
-        className="min-h-11 px-3 text-xs"
-        href={quoteUrl(
-          `${product.nombre}${product.clave ? ` (clave ${product.clave})` : ""}, ${quantity} presentación(es) de ${presentation(variant)}, SKU ${variant.sku}`,
-        )}
-      >
-        Cotizar
-        <ArrowRight className="size-3" />
-      </Cta>
+      <AddToCartButton
+        product={product}
+        variant={variant}
+        quantity={quantity}
+        label="Agregar"
+        className="px-4 text-xs"
+      />
     </article>
   );
 }

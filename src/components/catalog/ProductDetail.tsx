@@ -154,7 +154,7 @@ export function ProductDetail({
                 });
                 setAdded({ sku: variant.sku, quantity: pieces });
               }}
-              className={ctaVariants({ className: "w-full px-3 sm:w-auto sm:px-8" })}
+              className={ctaVariants({ className: "w-full cursor-pointer px-3 sm:w-auto sm:px-8" })}
             >
               <ShoppingCart className="size-5" aria-hidden="true" />
               Agregar al carrito

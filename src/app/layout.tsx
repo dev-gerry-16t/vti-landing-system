@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Montserrat, Open_Sans } from "next/font/google";
 
+import { Analytics } from "@/components/analytics/Analytics";
 import { AnnouncementBar, Navbar, NavbarFallback } from "@/components/landing/Header";
 import { ChatAdvisor } from "@/components/landing/ChatAdvisor";
 import { Footer, WhatsAppFab } from "@/components/landing/Footer";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <WhatsAppFab />
         <ChatAdvisor />
+        <Analytics />
       </body>
     </html>
   );

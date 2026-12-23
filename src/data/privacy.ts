@@ -2,7 +2,7 @@
 // El responsable, el correo y el domicilio salen de `site` para que cambien en un solo lugar.
 import { site } from "@/config/site";
 
-export const privacyUpdated = "15 de diciembre de 2026";
+export const privacyUpdated = "23 de diciembre de 2026";
 
 export type PrivacyBlock = { p: string } | { list: string[] };
 export type PrivacySection = { id: string; title: string; blocks: PrivacyBlock[] };
@@ -84,7 +84,7 @@ export const privacySections: PrivacySection[] = [
         p: "Estas transferencias no requieren tu consentimiento, porque son necesarias para cumplir la ley o el pedido que nos haces.",
       },
       {
-        p: "También usamos proveedores de tecnología que tratan datos por nuestra cuenta y solo para prestarnos su servicio: mensajería (WhatsApp), alojamiento del sitio y de nuestras bases de datos, inicio de sesión de tu cuenta, verificación contra robots (Cloudflare Turnstile), correo electrónico, Google si eliges entrar con tu cuenta de Google, y la plataforma y el modelo de inteligencia artificial que dan servicio al chat. Algunos de estos proveedores están fuera de México.",
+        p: "También usamos proveedores de tecnología que tratan datos por nuestra cuenta y solo para prestarnos su servicio: mensajería (WhatsApp), alojamiento del sitio y de nuestras bases de datos, inicio de sesión de tu cuenta, verificación contra robots (Cloudflare Turnstile), correo electrónico, Google si eliges entrar con tu cuenta de Google, Google Analytics para medir las visitas del sitio, y la plataforma y el modelo de inteligencia artificial que dan servicio al chat. Algunos de estos proveedores están fuera de México.",
       },
     ],
   },
@@ -138,7 +138,7 @@ export const privacySections: PrivacySection[] = [
     title: "8. Cookies y tecnologías similares",
     blocks: [
       {
-        p: "Este sitio no usa cookies propias de publicidad ni herramientas de analítica. Guarda en tu navegador los productos de tu carrito, hasta que los quites, y la conversación del chat mientras la pestaña está abierta. Esos datos no salen de tu equipo hasta que solicitas una cotización.",
+        p: "Este sitio no usa cookies de publicidad. Usa Google Analytics para saber cuántas personas lo visitan, de dónde llegan y qué páginas y productos ven: Google guarda cookies con un identificador de tu navegador y recibe datos técnicos como el tipo de dispositivo, la ciudad aproximada y las páginas que abres. No le enviamos tu nombre, correo, teléfono ni el contenido de tus cotizaciones; solo qué productos ves, agregas o cotizas y sus importes. Puedes bloquear estas cookies en tu navegador o con el complemento de inhabilitación de Google Analytics, y el sitio sigue funcionando igual. Guarda en tu navegador los productos de tu carrito, hasta que los quites, y la conversación del chat mientras la pestaña está abierta. Esos datos no salen de tu equipo hasta que solicitas una cotización.",
       },
       {
         p: "Si entras a tu cuenta, guardamos una cookie de sesión para que no tengas que entrar en cada página. Se borra al cerrar sesión. Los formularios para entrar y para cotizar usan Cloudflare Turnstile, que revisa señales técnicas de tu navegador para distinguir a una persona de un robot, sin mostrarte publicidad. La pantalla para entrar carga el botón oficial de Google, que puede usar sus propias cookies y se rige por el aviso de privacidad de Google.",

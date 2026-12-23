@@ -5,6 +5,7 @@ import { BotMessageSquare, Send, Sparkles, X } from "lucide-react";
 
 import { Isotipo } from "@/components/brand/Isotipo";
 import { site } from "@/config/site";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 // Chat con Marti, el asesor de n8n. Habla con el webhook del canal web; la respuesta llega completa (JSON con output).
@@ -249,6 +250,7 @@ export function ChatAdvisor() {
         type="button"
         onClick={() => {
           if (!state) setState(loadState());
+          if (!open) track("chat_marti_abierto");
           setOpen((v) => !v);
         }}
         aria-label={open ? "Cerrar chat con Marti" : "Abrir chat con Marti, asesor con inteligencia artificial"}

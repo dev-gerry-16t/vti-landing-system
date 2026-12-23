@@ -14,6 +14,8 @@ export const site = {
   websiteUrl: "https://www.valmarti.com.mx",
   email: "contacto@valmarti.com.mx",
   emailHref: "mailto:contacto@valmarti.com.mx",
+  /** Google Analytics 4 (spec 012): propiedad «Landing VALMARTI». */
+  analytics: { gaId: "G-V0M28LS5LS" },
   /** Webhook del chat de Marti en n8n (VALMARTI | Marti · Canal web, que llama al núcleo con canal WEB). */
   chatWebhookUrl:
     "https://sofwebsolutions.app.n8n.cloud/webhook/b3e17d1f-6c53-4bd8-8981-541214209d02/chat",

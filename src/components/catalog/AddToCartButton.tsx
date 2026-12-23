@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, ShoppingCart } from "lucide-react";
-import { cartQuantity } from "@/lib/cart";
+import { trackItems } from "@/lib/analytics";
+import { cartQuantity, type CartItem } from "@/lib/cart";
 import { cart } from "@/lib/cart-store";
 import { presentation, skuHref, type Product, type Variant } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ export function AddToCartButton({
 
   const add = () => {
     const pieces = cartQuantity(quantity);
-    cart.add({
+    const item: CartItem = {
       sku: variant.sku,
       quantity: pieces,
       nombre: product.nombre,
@@ -43,7 +44,9 @@ export function AddToCartButton({
       imagen: variant.imagen ?? product.imagen ?? "",
       href: skuHref(product, variant),
       addedAt: new Date().toISOString(),
-    });
+    };
+    cart.add(item);
+    trackItems("add_to_cart", [item]);
     setAdded(pieces);
   };
 

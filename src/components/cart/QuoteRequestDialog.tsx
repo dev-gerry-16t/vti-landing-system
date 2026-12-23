@@ -9,6 +9,7 @@ import { GoogleButton } from "@/components/account/GoogleButton";
 import { SpamTip } from "@/components/account/SpamTip";
 import { Turnstile } from "@/components/account/Turnstile";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { trackItems, trackQuoteSent } from "@/lib/analytics";
 import type { CartItem } from "@/lib/cart";
 import { cart } from "@/lib/cart-store";
 import { money } from "@/lib/catalog";
@@ -149,6 +150,7 @@ export function QuoteRequestDialog({
   // Al abrir: si hay sesión, el formulario se llena con los datos de la cuenta.
   useEffect(() => {
     if (!open) return;
+    trackItems("begin_checkout", items);
     let cancelled = false;
     loadAccount().then(({ account: found, data }) => {
       if (cancelled) return;
@@ -158,6 +160,8 @@ export function QuoteRequestDialog({
     return () => {
       cancelled = true;
     };
+    // Una vez por apertura: los renglones no cambian con el modal abierto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   function close(nextOpen: boolean) {
@@ -242,6 +246,7 @@ export function QuoteRequestDialog({
         return;
       }
       setResult(body as QuoteResult);
+      trackQuoteSent(items);
       cart.clear();
       if (account) void saveProfile(checked.data);
     } catch {

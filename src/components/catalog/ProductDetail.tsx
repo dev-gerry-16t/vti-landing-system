@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, Check, Minus, Plus, ShoppingCart, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/landing/primitives";
 import { ctaVariants } from "@/components/landing/cta-variants";
 import { quoteUrl } from "@/config/site";
 import { catalogCopy } from "@/data/catalog";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { cartQuantity } from "@/lib/cart";
+import { trackItems } from "@/lib/analytics";
+import { cartQuantity, type CartItem } from "@/lib/cart";
 import { cart } from "@/lib/cart-store";
 import { money, presentation, quantityValue, skuHref, type Product, type Variant } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,24 @@ export function ProductDetail({
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState<{ sku: string; quantity: number } | null>(null);
   const variant = variants.find((v) => v.sku === selectedSku) ?? variants[0];
+  // Una vista por SKU: al abrir la ficha y al cambiar de presentación (spec 012).
+  const viewedSku = variant?.sku;
+  useEffect(() => {
+    const shown = variants.find((v) => v.sku === viewedSku);
+    if (!shown) return;
+    trackItems("view_item", [
+      {
+        sku: shown.sku,
+        nombre: product.nombre,
+        categoria: product.categoria,
+        presentacion: presentation(shown),
+        precio: shown.precio,
+        quantity: 1,
+      },
+    ]);
+    // Solo cuenta el cambio de SKU, no cada nuevo arreglo de presentaciones.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewedSku]);
   if (!variant) return null;
   const guides = GUIDE.flatMap((item) => {
     const text = product[item.field]?.trim();
@@ -141,7 +160,7 @@ export function ProductDetail({
               type="button"
               onClick={() => {
                 const pieces = cartQuantity(quantity);
-                cart.add({
+                const item: CartItem = {
                   sku: variant.sku,
                   quantity: pieces,
                   nombre: product.nombre,
@@ -151,7 +170,9 @@ export function ProductDetail({
                   imagen: variant.imagen ?? product.imagen ?? "",
                   href: skuHref(product, variant),
                   addedAt: new Date().toISOString(),
-                });
+                };
+                cart.add(item);
+                trackItems("add_to_cart", [item]);
                 setAdded({ sku: variant.sku, quantity: pieces });
               }}
               className={ctaVariants({ className: "w-full cursor-pointer px-3 sm:w-auto sm:px-8" })}

@@ -22,3 +22,4 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [010-carrusel-mayoreo.md](010-carrusel-mayoreo.md) | Carrusel de SKU de mayoreo en la sección «Mayoreo» de la portada | implementado |
 | [011-busqueda-fuera-del-filtro.md](011-busqueda-fuera-del-filtro.md) | Con 0 resultados por un filtro, dice en qué categorías sí está lo que se busca; el contador dice dónde se busca | implementado |
 | [012-analitica-ga4.md](012-analitica-ga4.md) | Google Analytics 4: vistas de página y eventos de ficha, carrito, cotización, chat y WhatsApp; aviso de privacidad actualizado | implementado |
+| [013-iconos-nitidos.md](013-iconos-nitidos.md) | Manifest con íconos de 192 y 512 px e ícono de iPhone para que el isotipo no se vea pixelado en Android y Chrome | implementado |

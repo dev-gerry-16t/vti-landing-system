@@ -28,7 +28,10 @@ export const metadata: Metadata = {
   title: "VALMARTI · Soluciones Químicas",
   description:
     "Materia prima para productos de limpieza, higiene y fragancia. Menudeo y mayoreo con envíos a todo México.",
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-icon-180.png", sizes: "180x180", type: "image/png" }],
+  },
   ...shareMetadata({
     title: "VALMARTI · Soluciones Químicas",
     description:

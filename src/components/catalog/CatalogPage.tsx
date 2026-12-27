@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Grid2X2,
   List,
-  Search,
   SlidersHorizontal,
   Truck,
   X,
@@ -37,11 +36,15 @@ import {
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
-const SEARCH_DELAY_MS = 300;
 import { AddToCartButton } from "./AddToCartButton";
 import { CatalogFilters } from "./CatalogFilters";
+import { LIST_VIEW_LIMIT, productListItem, trackSelectItem } from "@/lib/analytics";
+import { useListView } from "@/lib/use-list-view";
+
 import { ProductCard } from "./ProductCard";
 import { ProductDetail } from "./ProductDetail";
+import { HeaderSearch } from "@/components/landing/HeaderSearch";
+
 import { ProductVisual } from "./ProductVisual";
 
 type Props = {
@@ -55,10 +58,12 @@ function ProductRow({
   product,
   variants,
   search,
+  index,
 }: {
   product: Product;
   variants: Variant[];
   search: CatalogSearch;
+  index: number;
 }) {
   const [quantity, setQuantity] = useState(1);
   const variant = variants[0];
@@ -73,7 +78,12 @@ function ProductRow({
         <ProductVisual product={product} small />
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-primary">
-            <Link href={href} scroll={false} className="text-left hover:underline">
+            <Link
+              href={href}
+              scroll={false}
+              onClick={() => trackSelectItem("catalogo", productListItem(product, variant), index)}
+              className="text-left hover:underline"
+            >
               {product.nombre}
             </Link>
           </h2>
@@ -166,16 +176,6 @@ export function CatalogPage({
     onChangeRef.current({ q: value });
   };
 
-  const changeQuery = (value: string) => {
-    draftQueryRef.current = value;
-    setDraftQuery(value);
-    if (searchTimerRef.current !== null) window.clearTimeout(searchTimerRef.current);
-    searchTimerRef.current = window.setTimeout(() => {
-      searchTimerRef.current = null;
-      commitQuery(value);
-    }, SEARCH_DELAY_MS);
-  };
-
   const changeFilters = (patch: Partial<CatalogSearch>, clearCategory?: boolean) => {
     if (patch.q !== undefined) {
       if (searchTimerRef.current !== null) window.clearTimeout(searchTimerRef.current);
@@ -235,6 +235,16 @@ export function CatalogPage({
   }, [shownSku]);
   const results = getProducts(products, search, category);
   const limit = safeLimit(search.limit, results.length);
+  // Spec 017: `view_item_list` con lo que se ve al cambiar de categoría, búsqueda o filtros.
+  const listRef = useRef<HTMLDivElement>(null);
+  useListView(
+    listRef,
+    "catalogo",
+    results.slice(0, LIST_VIEW_LIMIT).flatMap((p) => {
+      const v = eligibleVariants(p, search)[0] ?? p.variantes[0];
+      return v ? [productListItem(p, v)] : [];
+    }),
+  );
   // Spec 011: si un filtro esconde lo que se busca, se dice dónde sí está.
   const otherFilters = [search.line, search.sale, search.unit, search.min, search.max].filter(Boolean).length;
   const filtered = Boolean(category) || otherFilters > 0;
@@ -374,15 +384,14 @@ export function CatalogPage({
             </div>
           </aside>
           <section aria-label="Productos del catálogo" className="min-w-0">
-            <div id="buscador" className="relative">
-              <Search className="pointer-events-none absolute left-4 top-4 size-5 text-primary" />
-              <input
-                type="search"
-                aria-label="Buscar productos por nombre o clave"
+            <div id="buscador">
+              <HeaderSearch
+                key={search.q}
+                variant="catalog"
+                initialQuery={search.q}
+                keep={{ view: search.view, sort: search.sort }}
                 placeholder={catalogCopy.search}
-                value={draftQuery}
-                onChange={(e) => changeQuery(e.target.value)}
-                className="min-h-14 w-full rounded-full border border-input bg-background pl-12 pr-4 text-sm text-foreground outline-ring placeholder:text-muted-foreground"
+                onClear={() => changeFilters({ q: "" })}
               />
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -507,7 +516,7 @@ export function CatalogPage({
                 />
               </div>
             )}
-            <div id="lista" className="scroll-mt-28" />
+            <div id="lista" ref={listRef} className="scroll-mt-28" />
             {results.length === 0 && elsewhere.total > 0 ? (
               <div className="py-16 text-center">
                 <Isotipo className="mx-auto size-20 text-accent" />
@@ -560,8 +569,9 @@ export function CatalogPage({
               </div>
             ) : search.view === "list" ? (
               <div className="mt-4">
-                {results.slice(0, limit).map((p) => (
+                {results.slice(0, limit).map((p, i) => (
                   <ProductRow
+                    index={i}
                     key={p.id}
                     product={p}
                     variants={eligibleVariants(p, search)}
@@ -571,9 +581,11 @@ export function CatalogPage({
               </div>
             ) : (
               <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 xl:gap-4">
-                {results.slice(0, limit).map((p) => (
+                {results.slice(0, limit).map((p, i) => (
                   <ProductCard
                     key={p.id}
+                    list="catalogo"
+                    index={i}
                     product={p}
                     variants={eligibleVariants(p, search)}
                     search={search}

@@ -1,6 +1,6 @@
 import type { Product, Variant } from "@/lib/catalog";
 
-const WHOLESALE = new Set(["Tambo", "Bulto", "Cubeta", "Caja", "Olla", "Cuñete"]);
+const WHOLESALE = new Set(["Tambo", "Bulto", "Cubeta", "Caja", "Olla", "Cuñete", "Contenedor"]);
 
 export const ENVASE_CATEGORY_SLUGS = ["cubetas-y-botellas", "porrones", "tambos-y-ollas"] as const;
 

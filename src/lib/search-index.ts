@@ -2,6 +2,7 @@ import { normalizeText, presentation, skuHref, type Product } from "@/lib/catalo
 
 /** Una entrada del índice que usa el buscador del encabezado. Es ligera para viajar al navegador. */
 export type SearchEntry = {
+  sku: string;
   nombre: string;
   categoria: string;
   clave: string;
@@ -20,6 +21,7 @@ export function buildSearchIndex(products: Product[]): SearchEntry[] {
     if (!variant) return [];
     return [
       {
+        sku: variant.sku,
         nombre: product.nombre,
         categoria: product.categoria,
         clave: product.clave,

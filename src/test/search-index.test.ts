@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { searchEntries, type SearchEntry } from "@/lib/search-index";
 
 const entry = (nombre: string, extra: Partial<SearchEntry> = {}): SearchEntry => ({
+  sku: nombre,
   nombre,
   categoria: "Materia prima",
   clave: "",

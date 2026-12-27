@@ -1,17 +1,19 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 
 import { quoteUrl } from "@/config/site";
 import { stats } from "@/data/content";
 import { catalogHref } from "@/lib/catalog";
 
-import { DotSphere } from "./DotSphere";
+import { HeroSphere } from "./HeroSphere";
 import { ctaVariants } from "./cta-variants";
 import { Container, Cta, Eyebrow, Reveal, WhatsAppIcon } from "./primitives";
 
 const trust = ["+300 productos", "Menudeo y mayoreo", "Asesoría técnica"];
 
-export function Hero() {
+/** `visual`: la esfera que se convierte en lista de precios, armada en el servidor (spec 016). */
+export function Hero({ visual }: { visual?: ReactNode }) {
   return (
     <section id="inicio" className="relative overflow-hidden dot-pattern">
       <Container className="grid items-center gap-10 pt-12 pb-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pt-20 lg:pb-24">
@@ -44,8 +46,7 @@ export function Hero() {
         </div>
 
         <div className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[560px]">
-          <div className="absolute inset-[12%] rounded-full bg-soft-orange" aria-hidden="true" />
-          <DotSphere className="absolute inset-0 size-full text-accent" />
+          {visual ?? <HeroSphere />}
         </div>
       </Container>
     </section>

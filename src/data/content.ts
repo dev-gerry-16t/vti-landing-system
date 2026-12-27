@@ -44,14 +44,21 @@ export const pricingPlans = [
   {
     id: "mayoreo",
     name: "Mayoreo",
-    summary: "Presentaciones en tambo, olla, bulto, cuñete y cubeta (20 a 300 kg/L).",
+    summary: "Presentaciones en tambo, olla, bulto, cuñete, cubeta y contenedor de 1 tonelada (20 a 1,000 kg/L).",
     points: [
       "Tambo, olla, bulto, cuñete y cubeta",
+      "Contenedor de 1,000 L (1 tonelada)",
       "Precio unitario preferente por volumen",
     ],
     highlighted: true,
   },
 ];
+
+/**
+ * Productos de la lista del hero (spec 016): 3 de menudeo y 2 de mayoreo, por SKU.
+ * Si un SKU deja de estar publicado se salta; con menos de 3 la esfera se queda sola.
+ */
+export const heroPicks = ["EH-0109-1LTS", "CP-0265-1KG", "MT-0306-1LTS", "MU-0298-20KG", "MS-0287-200LTS"];
 
 /** Envase a cambio: como un refresco retornable, si el cliente trae su envase solo paga el producto. */
 export const returnableContainers = {
@@ -109,7 +116,7 @@ export const testimonials = [
 export const faqs = [
   {
     q: "¿Venden al menudeo o solo mayoreo?",
-    a: "Ambos: por litro/kilo y en tambo, olla, bulto o cubeta.",
+    a: "Ambos: por litro/kilo y en tambo, olla, bulto, cubeta o contenedor de 1,000 L.",
   },
   {
     q: "¿Cuál es el pedido mínimo?",

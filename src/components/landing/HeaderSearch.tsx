@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { FlaskConical, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { SkuImage } from "@/components/catalog/SkuImage";
+import { trackSelectItem } from "@/lib/analytics";
 import { catalogHref, money } from "@/lib/catalog";
 import { searchEntries, type SearchEntry } from "@/lib/search-index";
 import { cn } from "@/lib/utils";
@@ -29,8 +31,13 @@ function Thumb({ entry }: { entry: SearchEntry }) {
   return (
     <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white">
       {entry.imagen && !broken ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={entry.imagen} alt="" className="size-full object-contain" onError={() => setBroken(true)} />
+        <SkuImage
+          key={entry.imagen}
+          src={entry.imagen}
+          size="chica"
+          className="size-full object-contain"
+          onBroken={() => setBroken(true)}
+        />
       ) : (
         <FlaskConical className="size-5 text-primary/60" strokeWidth={1.5} aria-hidden="true" />
       )}
@@ -38,12 +45,32 @@ function Thumb({ entry }: { entry: SearchEntry }) {
   );
 }
 
-export function HeaderSearch({ className }: { className?: string }) {
+/**
+ * Buscador general: sugiere productos de todo el catálogo y «Buscar» abre `/catalogo?q=…` sin
+ * categoría ni filtros. Lo usan el encabezado y, con `variant="catalog"`, la página del catálogo
+ * (spec 015), donde conserva la vista y el orden y `onClear` quita la búsqueda vigente.
+ */
+export function HeaderSearch({
+  className,
+  variant = "header",
+  initialQuery = "",
+  keep,
+  placeholder = "Buscar esencias, colorantes, químicos…",
+  onClear,
+}: {
+  className?: string;
+  variant?: "header" | "catalog";
+  initialQuery?: string;
+  keep?: { view?: string; sort?: string };
+  placeholder?: string;
+  onClear?: () => void;
+}) {
+  const catalog = variant === "catalog";
   const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [index, setIndex] = useState<IndexState>({ status: "idle" });
@@ -85,7 +112,12 @@ export function HeaderSearch({ className }: { className?: string }) {
     router.push(href);
   }
 
-  const allHref = catalogHref("", { q: query.trim() });
+  const allHref = catalogHref("", { ...keep, q: query.trim() });
+  /** Abre una sugerencia y la mide como `select_item` (spec 017). */
+  const pick = (entry: SearchEntry, i: number) => {
+    trackSelectItem(catalog ? "buscador_catalogo" : "buscador", entry, i);
+    go(entry.href);
+  };
 
   return (
     <form
@@ -95,24 +127,33 @@ export function HeaderSearch({ className }: { className?: string }) {
       onSubmit={(event) => {
         event.preventDefault();
         const picked = active >= 0 ? results[active] : undefined;
-        if (picked) go(picked.href);
+        if (picked) pick(picked, active);
         else if (query.trim()) go(allHref);
+        else if (onClear) {
+          close();
+          onClear();
+        }
       }}
     >
-      <div className="flex h-11 items-center rounded-full border-2 border-accent bg-white pl-4 pr-1 shadow-sm transition-shadow focus-within:shadow-[0_0_0_4px_color-mix(in_oklch,var(--accent)_30%,transparent)]">
+      <div
+        className={cn(
+          "flex items-center rounded-full bg-white pl-4 pr-1 transition-shadow focus-within:shadow-[0_0_0_4px_color-mix(in_oklch,var(--accent)_30%,transparent)]",
+          catalog ? "h-14 border border-input pr-2" : "h-11 border-2 border-accent shadow-sm",
+        )}
+      >
         <Search className="size-5 shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
           role="combobox"
-          aria-label="Buscar productos"
+          aria-label={catalog ? "Buscar en todo el catálogo" : "Buscar productos"}
           aria-expanded={showPanel}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Buscar esencias, colorantes, químicos…"
+          placeholder={placeholder}
           value={query}
           onFocus={() => {
             ensureIndex();
@@ -146,6 +187,7 @@ export function HeaderSearch({ className }: { className?: string }) {
               setQuery("");
               setActive(-1);
               inputRef.current?.focus();
+              if (initialQuery && onClear) onClear();
             }}
             className="mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary hover:bg-mist"
           >
@@ -161,7 +203,12 @@ export function HeaderSearch({ className }: { className?: string }) {
       </div>
 
       {showPanel && (
-        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-xl lg:-inset-x-24">
+        <div
+          className={cn(
+            "absolute inset-x-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-xl",
+            !catalog && "lg:-inset-x-24",
+          )}
+        >
           <div className="max-h-[min(70vh,480px)] overflow-y-auto p-2">
             {index.status !== "ok" && index.status !== "error" && (
               <p role="status" className="px-3 py-3 text-sm text-muted-foreground">
@@ -191,7 +238,7 @@ export function HeaderSearch({ className }: { className?: string }) {
                         tabIndex={-1}
                         onClick={(event) => {
                           event.preventDefault();
-                          go(entry.href);
+                          pick(entry, i);
                         }}
                         onMouseEnter={() => setActive(i)}
                         className={cn(

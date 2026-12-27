@@ -3,6 +3,8 @@ import { Suspense } from "react";
 
 import { ContactForm, FinalCta } from "@/components/landing/Contact";
 import { Hero, Stats } from "@/components/landing/Hero";
+import { HeroPicks } from "@/components/landing/HeroPicks";
+import { HeroSphere } from "@/components/landing/HeroSphere";
 import { Aromas, Products } from "@/components/landing/Products";
 import { WholesaleSkus } from "@/components/landing/WholesaleSkus";
 import {
@@ -81,7 +83,13 @@ export default function HomePage() {
         Saltar al catálogo
       </a>
       <main>
-        <Hero />
+        <Hero
+          visual={
+            <Suspense fallback={<HeroSphere />}>
+              <HeroPicks />
+            </Suspense>
+          }
+        />
         <Stats />
         <Products />
         <Aromas />

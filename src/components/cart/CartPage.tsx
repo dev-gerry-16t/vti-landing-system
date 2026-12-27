@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, ArrowLeft, FileText, FlaskConical, Minus, Plus, ShieldCheck, ShoppingCart, Trash2, Truck } from "lucide-react";
 
 import { Isotipo } from "@/components/brand/Isotipo";
+import { SkuImage } from "@/components/catalog/SkuImage";
 import { buildWhatsAppUrl } from "@/config/site";
 import { cartMessage, MAX_QUANTITY, subtotal, type CartCheck, type CartItem } from "@/lib/cart";
 import { cart, useCart } from "@/lib/cart-store";
@@ -23,8 +24,13 @@ function Thumb({ item }: { item: CartItem }) {
   return (
     <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white">
       {item.imagen && !broken ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.imagen} alt="" className="size-full object-contain" onError={() => setBroken(true)} />
+        <SkuImage
+          key={item.imagen}
+          src={item.imagen}
+          size="chica"
+          className="size-full object-contain"
+          onBroken={() => setBroken(true)}
+        />
       ) : (
         <FlaskConical className="size-6 text-primary/50" strokeWidth={1.5} aria-hidden="true" />
       )}

@@ -29,7 +29,7 @@ export function Wholesale({ skus }: { skus?: ReactNode }) {
         <SectionHeading
           eyebrow="Menudeo y mayoreo"
           title="Compra como mejor le convenga a tu negocio."
-          text="Desde un litro para probar tu fórmula hasta tambos para tu producción."
+          text="Desde un litro para probar tu fórmula hasta contenedores de 1,000 L para tu producción."
         />
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           {pricingPlans.map((plan, i) => (

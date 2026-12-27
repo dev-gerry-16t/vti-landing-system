@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { itemsTotal, track, trackItems, trackQuoteSent } from "@/lib/analytics";
+import {
+  LIST_VIEW_LIMIT,
+  itemsTotal,
+  track,
+  trackItems,
+  trackListView,
+  trackQuoteSent,
+  trackSelectItem,
+} from "@/lib/analytics";
 
 const item = {
   sku: "SKU-1",
@@ -56,5 +64,38 @@ describe("Analítica GA4 (spec 012)", () => {
       value: 361.5,
       lead_source: "web_carrito",
     });
+  });
+
+  it("select_item dice de qué lista y en qué posición se tocó el producto", () => {
+    const gtag = withGtag();
+    trackSelectItem("hero", item, 2);
+    expect(gtag).toHaveBeenCalledWith("event", "select_item", {
+      item_list_id: "hero",
+      item_list_name: "Precios de hoy (portada)",
+      items: [
+        {
+          item_id: "SKU-1",
+          item_name: "Lavanda",
+          item_category: "Esencias hidrosolubles",
+          item_variant: "1 L",
+          price: 120.5,
+          index: 2,
+          item_list_id: "hero",
+          item_list_name: "Precios de hoy (portada)",
+        },
+      ],
+    });
+  });
+
+  it("view_item_list manda a lo más el límite y nada con la lista vacía", () => {
+    const gtag = withGtag();
+    trackListView("catalogo", []);
+    expect(gtag).not.toHaveBeenCalled();
+    const many = Array.from({ length: 30 }, (_, i) => ({ ...item, sku: `SKU-${i}` }));
+    trackListView("catalogo", many);
+    const params = gtag.mock.calls[0]?.[2] as { items: { index: number }[]; item_list_name: string };
+    expect(params.item_list_name).toBe("Catálogo");
+    expect(params.items).toHaveLength(LIST_VIEW_LIMIT);
+    expect(params.items.at(-1)?.index).toBe(LIST_VIEW_LIMIT - 1);
   });
 });

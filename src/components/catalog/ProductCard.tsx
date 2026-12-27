@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { productListItem, trackSelectItem, type ProductList } from "@/lib/analytics";
 import { money, presentation, skuHref, type CatalogSearch, type Product, type Variant } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { AddToCartButton } from "./AddToCartButton";
@@ -12,17 +13,26 @@ export function ProductCard({
   variants,
   search,
   active = false,
+  list,
+  index = 0,
 }: {
   product: Product;
   variants: Variant[];
   search: CatalogSearch;
   active?: boolean;
+  /** Lista de GA4 a la que pertenece la tarjeta (spec 017). Sin ella no se mide el clic. */
+  list?: ProductList;
+  index?: number;
 }) {
   const cheapest = variants.reduce<Variant | undefined>(
     (best, v) => (!best || v.precio < best.precio ? v : best),
     undefined,
   );
-  const href = skuHref(product, cheapest ?? product.variantes[0], search);
+  const shown = cheapest ?? product.variantes[0];
+  const href = skuHref(product, shown, search);
+  const onSelect = () => {
+    if (list && shown) trackSelectItem(list, productListItem(product, shown), index);
+  };
   return (
     <article
       aria-current={active ? "true" : undefined}
@@ -35,6 +45,7 @@ export function ProductCard({
       <Link
         href={href}
         scroll={false}
+        onClick={onSelect}
         aria-label={`Ver ${product.nombre}`}
         className="relative w-full rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-ring"
       >
@@ -51,7 +62,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col px-1 pb-1 pt-4 sm:px-2">
         <p className="text-[10px] leading-relaxed text-muted-foreground sm:text-xs">{product.categoria}</p>
         <h2 className="mt-1 font-display text-sm font-semibold leading-snug text-primary sm:text-base">
-          <Link href={href} scroll={false} className="text-left hover:underline">
+          <Link href={href} scroll={false} onClick={onSelect} className="text-left hover:underline">
             {product.nombre}
           </Link>
         </h2>

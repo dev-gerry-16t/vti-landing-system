@@ -22,6 +22,8 @@ El dueño quiere ver el flujo de la landing: de dónde llegan, qué páginas ven
 | `chat_marti_abierto` | Se abre el chat de Marti | — |
 | `whatsapp_click` | Clic en cualquier enlace a `wa.me` del sitio | `boton`: texto o `aria-label` del enlace |
 
+El spec 017 suma `view_item_list` y `select_item` para las listas de productos.
+
 - `whatsapp_click` se mide con un solo escucha de clics en el documento, así cubre todos los enlaces sin tocar cada componente. La página viene en los datos que GA4 ya manda.
 - Nunca se mandan datos personales: ni nombre, ni correo, ni WhatsApp, ni el folio.
 - **Aviso de privacidad.** Se actualiza la sección de cookies y la de proveedores, y su fecha.

@@ -24,6 +24,9 @@ export type ContactData = z.infer<typeof contactSchema>;
 /** Clave de `sessionStorage` con el mensaje de WhatsApp de respaldo, si el guardado falla. */
 export const CONTACT_FALLBACK_KEY = "valmarti:contacto-whatsapp";
 
+/** Clave de `sessionStorage` que marca que en esta visita ya se guardó una solicitud. */
+export const CONTACT_SENT_KEY = "valmarti:contacto-enviado";
+
 /** Mensaje corto de «Gracias», sin datos personales. */
 export const CONTACT_SENT_MESSAGE = `Hola ${site.name}, acabo de enviar una solicitud desde la página.`;
 

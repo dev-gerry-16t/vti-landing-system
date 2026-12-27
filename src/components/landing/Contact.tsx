@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Send } from "lucide-react";
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { useCallback, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Turnstile } from "@/components/account/Turnstile";
 import { Isotipo } from "@/components/brand/Isotipo";
@@ -19,6 +19,7 @@ import {
   buildContactMessage,
   CLIENT_TYPES,
   CONTACT_FALLBACK_KEY,
+  CONTACT_SENT_KEY,
   contactPayload,
   contactSchema,
   thanksHref,
@@ -92,6 +93,16 @@ function Field({
 
 const inputClass = "h-12 rounded-xl border-input bg-background px-4 text-base md:text-base";
 
+/** ¿Ya se envió una solicitud en esta visita (pestaña)? Lo guarda `sessionStorage`; en el servidor, no. */
+const noSubscribe = () => () => {};
+function readSentInVisit() {
+  try {
+    return sessionStorage.getItem(CONTACT_SENT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function ContactForm() {
   const router = useRouter();
   // El token de Turnstile se lee de una ref para poder esperarlo al enviar, como en el carrito.
@@ -99,6 +110,9 @@ export function ContactForm() {
   const captchaFailed = useRef(false);
   const trap = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
+  const [sentNow, setSentNow] = useState(false);
+  const sentBefore = useSyncExternalStore(noSubscribe, readSentInVisit, () => false);
+  const sent = sentNow || sentBefore;
   const onToken = useCallback((value: string | null) => {
     token.current = value;
     if (value) captchaFailed.current = false;
@@ -109,6 +123,8 @@ export function ContactForm() {
   const {
     register,
     handleSubmit,
+    setValue,
+    control,
     formState: { errors },
   } = useForm<ContactData>({
     resolver: zodResolver(contactSchema),
@@ -122,6 +138,13 @@ export function ContactForm() {
       mensaje: "",
     },
   });
+
+  // Los chips de productos se controlan a mano: así siempre viaja exactamente lo marcado.
+  const productos = useWatch({ control, name: "productos" });
+  const toggleProducto = (id: string) => {
+    const next = productos.includes(id) ? productos.filter((item) => item !== id) : [...productos, id];
+    setValue("productos", next, { shouldDirty: true });
+  };
 
   // Guarda la solicitud (spec 018). Si no se puede, «Gracias» ofrece mandarla por WhatsApp.
   const onSubmit = async (data: ContactData) => {
@@ -151,6 +174,14 @@ export function ContactForm() {
     }
     if (saved) {
       trackContactLead();
+      try {
+        sessionStorage.setItem(CONTACT_SENT_KEY, "1");
+      } catch {
+        // Sin sessionStorage, el aviso solo dura mientras siga abierta la página.
+      }
+      // Al regresar de «Gracias», Next conserva el estado: se ve el aviso, no el botón en «Enviando…».
+      setSentNow(true);
+      setSending(false);
       router.push(thanksHref(data.productos));
       return;
     }
@@ -159,6 +190,7 @@ export function ContactForm() {
     } catch {
       // Sin sessionStorage, «Gracias» usa el mensaje genérico de cotizar.
     }
+    setSending(false);
     router.push("/gracias?envio=whatsapp");
   };
 
@@ -188,123 +220,144 @@ export function ContactForm() {
         </div>
 
         <Reveal>
-          <form
-            onSubmit={(event) => void handleSubmit(onSubmit)(event)}
-            noValidate
-            className="relative grid gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2 md:p-9"
-          >
-            <Field id="nombre" label="Nombre" error={errors.nombre?.message}>
-              <Input
-                id="nombre"
-                autoComplete="name"
-                maxLength={80}
-                aria-invalid={Boolean(errors.nombre)}
-                aria-describedby={errors.nombre ? "nombre-error" : undefined}
-                className={inputClass}
-                {...register("nombre")}
-              />
-            </Field>
-            <Field id="empresa" label="Empresa" optional error={errors.empresa?.message}>
-              <Input id="empresa" autoComplete="organization" maxLength={80} className={inputClass} {...register("empresa")} />
-            </Field>
-            <Field id="ciudad" label="Ciudad / Estado" error={errors.ciudad?.message}>
-              <Input
-                id="ciudad"
-                autoComplete="address-level2"
-                maxLength={80}
-                aria-invalid={Boolean(errors.ciudad)}
-                aria-describedby={errors.ciudad ? "ciudad-error" : undefined}
-                className={inputClass}
-                {...register("ciudad")}
-              />
-            </Field>
-            <Field id="whatsapp" label="WhatsApp" error={errors.whatsapp?.message}>
-              <Input
-                id="whatsapp"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                maxLength={20}
-                aria-invalid={Boolean(errors.whatsapp)}
-                aria-describedby={errors.whatsapp ? "whatsapp-error" : undefined}
-                className={inputClass}
-                {...register("whatsapp")}
-              />
-            </Field>
-
-            <fieldset className="sm:col-span-2">
-              <legend className="font-display text-sm font-semibold text-primary">Tipo de cliente</legend>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {CLIENT_TYPES.map((type) => (
-                  <label key={type} className="cursor-pointer">
-                    <input type="radio" value={type} className="peer sr-only" {...register("tipo")} />
-                    <span className="inline-flex min-h-11 items-center rounded-full border border-input px-4 font-display text-sm font-medium text-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
-                      {type}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset className="sm:col-span-2">
-              <legend className="font-display text-sm font-semibold text-primary">
-                Productos de interés
-                <span className="font-sans font-normal text-muted-foreground"> (elige uno o varios)</span>
-              </legend>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {categories.map((category) => (
-                  <label key={category.id} className="cursor-pointer">
-                    <input type="checkbox" value={category.id} className="peer sr-only" {...register("productos")} />
-                    <span className="inline-flex min-h-11 items-center rounded-full border border-input px-4 text-sm text-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
-                      {category.name}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="sm:col-span-2">
-              <Field id="mensaje" label="Mensaje" optional error={errors.mensaje?.message}>
-                <Textarea
-                  id="mensaje"
-                  rows={4}
-                  maxLength={600}
-                  placeholder="Producto, presentación y cantidad que necesitas."
-                  className="rounded-xl border-input bg-background px-4 py-3 text-base md:text-base"
-                  {...register("mensaje")}
+          {sent ? (
+            <div role="status" className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6 md:p-9">
+              <CheckCircle2 className="size-10 text-accent" aria-hidden="true" />
+              <h3 className="text-2xl font-bold tracking-tight text-primary">¡Gracias! Ya recibimos tu solicitud.</h3>
+              <p className="text-base text-foreground/80">
+                Nos pondremos en contacto contigo pronto por WhatsApp. Si necesitas algo más, escríbenos al{" "}
+                <a href={quoteUrl()} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-4">
+                  {site.whatsappDisplay}
+                </a>
+                .
+              </p>
+            </div>
+          ) : (
+            <form
+              onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+              noValidate
+              className="relative grid gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2 md:p-9"
+            >
+              <Field id="nombre" label="Nombre" error={errors.nombre?.message}>
+                <Input
+                  id="nombre"
+                  autoComplete="name"
+                  maxLength={80}
+                  aria-invalid={Boolean(errors.nombre)}
+                  aria-describedby={errors.nombre ? "nombre-error" : undefined}
+                  className={inputClass}
+                  {...register("nombre")}
                 />
               </Field>
-            </div>
+              <Field id="empresa" label="Empresa" optional error={errors.empresa?.message}>
+                <Input id="empresa" autoComplete="organization" maxLength={80} className={inputClass} {...register("empresa")} />
+              </Field>
+              <Field id="ciudad" label="Ciudad / Estado" error={errors.ciudad?.message}>
+                <Input
+                  id="ciudad"
+                  autoComplete="address-level2"
+                  maxLength={80}
+                  aria-invalid={Boolean(errors.ciudad)}
+                  aria-describedby={errors.ciudad ? "ciudad-error" : undefined}
+                  className={inputClass}
+                  {...register("ciudad")}
+                />
+              </Field>
+              <Field id="whatsapp" label="WhatsApp" error={errors.whatsapp?.message}>
+                <Input
+                  id="whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={20}
+                  aria-invalid={Boolean(errors.whatsapp)}
+                  aria-describedby={errors.whatsapp ? "whatsapp-error" : undefined}
+                  className={inputClass}
+                  {...register("whatsapp")}
+                />
+              </Field>
 
-            {/* Campo trampa: las personas no lo ven; si llega lleno, la base no guarda nada. */}
-            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-              <label htmlFor="sitio_web">Sitio web</label>
-              <input ref={trap} id="sitio_web" name="sitio_web" type="text" tabIndex={-1} autoComplete="off" />
-            </div>
-            <div className="sm:col-span-2">
-              <Turnstile action="contacto" onToken={onToken} onError={onCaptchaError} />
-            </div>
-            <button
-              type="submit"
-              disabled={sending}
-              aria-busy={sending}
-              className={ctaVariants({ size: "lg", className: "sm:col-span-2 sm:justify-self-start disabled:opacity-70" })}
-            >
-              {sending ? (
-                <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-              ) : (
-                <Send className="size-5" strokeWidth={1.5} aria-hidden="true" />
-              )}
-              {sending ? "Enviando…" : "Enviar solicitud"}
-            </button>
-            <p className="text-xs text-muted-foreground sm:col-span-2">
-              Usamos tus datos para atender tu solicitud. Consulta nuestro{" "}
-              <Link href="/aviso-de-privacidad" className="font-semibold text-primary underline underline-offset-4">
-                aviso de privacidad
-              </Link>
-              .
-            </p>
-          </form>
+              <fieldset className="sm:col-span-2">
+                <legend className="font-display text-sm font-semibold text-primary">Tipo de cliente</legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {CLIENT_TYPES.map((type) => (
+                    <label key={type} className="cursor-pointer">
+                      <input type="radio" value={type} className="peer sr-only" {...register("tipo")} />
+                      <span className="inline-flex min-h-11 items-center rounded-full border border-input px-4 font-display text-sm font-medium text-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+                        {type}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="sm:col-span-2">
+                <legend className="font-display text-sm font-semibold text-primary">
+                  Productos de interés
+                  <span className="font-sans font-normal text-muted-foreground"> (elige uno o varios)</span>
+                </legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {categories.map((category) => (
+                    <label key={category.id} className="cursor-pointer">
+                      <input
+                        type="checkbox"
+                        name="productos"
+                        value={category.id}
+                        checked={productos.includes(category.id)}
+                        onChange={() => toggleProducto(category.id)}
+                        className="peer sr-only"
+                      />
+                      <span className="inline-flex min-h-11 items-center rounded-full border border-input px-4 text-sm text-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+                        {category.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="sm:col-span-2">
+                <Field id="mensaje" label="Mensaje" optional error={errors.mensaje?.message}>
+                  <Textarea
+                    id="mensaje"
+                    rows={4}
+                    maxLength={600}
+                    placeholder="Producto, presentación y cantidad que necesitas."
+                    className="rounded-xl border-input bg-background px-4 py-3 text-base md:text-base"
+                    {...register("mensaje")}
+                  />
+                </Field>
+              </div>
+
+              {/* Campo trampa: las personas no lo ven; si llega lleno, la base no guarda nada. */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label htmlFor="sitio_web">Sitio web</label>
+                <input ref={trap} id="sitio_web" name="sitio_web" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
+              <div className="sm:col-span-2">
+                <Turnstile action="contacto" onToken={onToken} onError={onCaptchaError} />
+              </div>
+              <button
+                type="submit"
+                disabled={sending}
+                aria-busy={sending}
+                className={ctaVariants({ size: "lg", className: "sm:col-span-2 sm:justify-self-start disabled:opacity-70" })}
+              >
+                {sending ? (
+                  <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                )}
+                {sending ? "Enviando…" : "Enviar solicitud"}
+              </button>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                Usamos tus datos para atender tu solicitud. Consulta nuestro{" "}
+                <Link href="/aviso-de-privacidad" className="font-semibold text-primary underline underline-offset-4">
+                  aviso de privacidad
+                </Link>
+                .
+              </p>
+            </form>
+          )}
         </Reveal>
       </Container>
     </section>

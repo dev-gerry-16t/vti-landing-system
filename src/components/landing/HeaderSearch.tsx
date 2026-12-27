@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FlaskConical, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { SkuImage } from "@/components/catalog/SkuImage";
 import { catalogHref, money } from "@/lib/catalog";
 import { searchEntries, type SearchEntry } from "@/lib/search-index";
 import { cn } from "@/lib/utils";
@@ -29,8 +30,13 @@ function Thumb({ entry }: { entry: SearchEntry }) {
   return (
     <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white">
       {entry.imagen && !broken ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={entry.imagen} alt="" className="size-full object-contain" onError={() => setBroken(true)} />
+        <SkuImage
+          key={entry.imagen}
+          src={entry.imagen}
+          size="chica"
+          className="size-full object-contain"
+          onBroken={() => setBroken(true)}
+        />
       ) : (
         <FlaskConical className="size-5 text-primary/60" strokeWidth={1.5} aria-hidden="true" />
       )}

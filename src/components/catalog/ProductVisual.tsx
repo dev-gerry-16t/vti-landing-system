@@ -7,6 +7,8 @@ import { pigmentClasses } from "@/data/catalog";
 import { pigmentKey, type Product } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
+import { SkuImage } from "./SkuImage";
+
 export function ProductVisual({
   product,
   small = false,
@@ -30,12 +32,12 @@ export function ProductVisual({
           small ? "size-12 shrink-0" : "aspect-square w-full",
         )}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <SkuImage
+          key={imagen}
           src={imagen}
-          alt=""
+          size={small ? "chica" : "grande"}
           className="size-full object-contain"
-          onError={() => setBroken(true)}
+          onBroken={() => setBroken(true)}
         />
       </div>
     );

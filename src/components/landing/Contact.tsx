@@ -1,18 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Send } from "lucide-react";
-import type { ReactNode } from "react";
+import { Loader2, Send } from "lucide-react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
+import { Turnstile } from "@/components/account/Turnstile";
 import { Isotipo } from "@/components/brand/Isotipo";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { buildWhatsAppUrl, quoteUrl, site } from "@/config/site";
+import { quoteUrl, site } from "@/config/site";
 import { categories } from "@/data/categories";
-import { buildContactMessage, CLIENT_TYPES, contactSchema, type ContactData } from "@/lib/contact";
+import { trackContactLead } from "@/lib/analytics";
+import {
+  buildContactMessage,
+  CLIENT_TYPES,
+  CONTACT_FALLBACK_KEY,
+  contactPayload,
+  contactSchema,
+  thanksHref,
+  type ContactData,
+} from "@/lib/contact";
+import { publicSupabaseEnv } from "@/lib/supabase/env";
 
 import { Container, Cta, ctaVariants, Reveal, SectionHeading, WhatsAppIcon } from "./primitives";
 
@@ -81,6 +93,19 @@ function Field({
 const inputClass = "h-12 rounded-xl border-input bg-background px-4 text-base md:text-base";
 
 export function ContactForm() {
+  const router = useRouter();
+  // El token de Turnstile se lee de una ref para poder esperarlo al enviar, como en el carrito.
+  const token = useRef<string | null>(null);
+  const captchaFailed = useRef(false);
+  const trap = useRef<HTMLInputElement>(null);
+  const [sending, setSending] = useState(false);
+  const onToken = useCallback((value: string | null) => {
+    token.current = value;
+    if (value) captchaFailed.current = false;
+  }, []);
+  const onCaptchaError = useCallback(() => {
+    captchaFailed.current = true;
+  }, []);
   const {
     register,
     handleSubmit,
@@ -98,8 +123,43 @@ export function ContactForm() {
     },
   });
 
-  const onSubmit = (data: ContactData) => {
-    window.open(buildWhatsAppUrl(buildContactMessage(data)), "_blank", "noopener,noreferrer");
+  // Guarda la solicitud (spec 018). Si no se puede, «Gracias» ofrece mandarla por WhatsApp.
+  const onSubmit = async (data: ContactData) => {
+    if (sending) return;
+    setSending(true);
+    let saved = false;
+    try {
+      const env = publicSupabaseEnv();
+      if (env) {
+        const needsCaptcha = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+        const captchaToken = needsCaptcha ? await waitForToken(token, captchaFailed) : null;
+        if (!needsCaptcha || captchaToken) {
+          const response = await fetch(`${env.url}/functions/v1/web-contact`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: env.key },
+            body: JSON.stringify({
+              token: captchaToken,
+              trap: trap.current?.value ?? "",
+              contact: contactPayload(data),
+            }),
+          });
+          saved = response.ok;
+        }
+      }
+    } catch {
+      saved = false;
+    }
+    if (saved) {
+      trackContactLead();
+      router.push(thanksHref(data.productos));
+      return;
+    }
+    try {
+      sessionStorage.setItem(CONTACT_FALLBACK_KEY, buildContactMessage(data));
+    } catch {
+      // Sin sessionStorage, «Gracias» usa el mensaje genérico de cotizar.
+    }
+    router.push("/gracias?envio=whatsapp");
   };
 
   return (
@@ -109,7 +169,7 @@ export function ContactForm() {
           <SectionHeading
             eyebrow="Contacto"
             title="Cuéntanos qué necesitas."
-            text="Llena el formulario y se abrirá WhatsApp con tu solicitud lista para enviar."
+            text="Llena el formulario y te escribiremos por WhatsApp."
           />
           <Reveal className="mt-8 space-y-2 font-display text-base font-medium text-primary">
             <p>
@@ -129,9 +189,9 @@ export function ContactForm() {
 
         <Reveal>
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={(event) => void handleSubmit(onSubmit)(event)}
             noValidate
-            className="grid gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2 md:p-9"
+            className="relative grid gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2 md:p-9"
           >
             <Field id="nombre" label="Nombre" error={errors.nombre?.message}>
               <Input
@@ -194,7 +254,7 @@ export function ContactForm() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {categories.map((category) => (
                   <label key={category.id} className="cursor-pointer">
-                    <input type="checkbox" value={category.name} className="peer sr-only" {...register("productos")} />
+                    <input type="checkbox" value={category.id} className="peer sr-only" {...register("productos")} />
                     <span className="inline-flex min-h-11 items-center rounded-full border border-input px-4 text-sm text-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
                       {category.name}
                     </span>
@@ -216,12 +276,26 @@ export function ContactForm() {
               </Field>
             </div>
 
+            {/* Campo trampa: las personas no lo ven; si llega lleno, la base no guarda nada. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label htmlFor="sitio_web">Sitio web</label>
+              <input ref={trap} id="sitio_web" name="sitio_web" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
+            <div className="sm:col-span-2">
+              <Turnstile action="contacto" onToken={onToken} onError={onCaptchaError} />
+            </div>
             <button
               type="submit"
-              className={ctaVariants({ size: "lg", className: "sm:col-span-2 sm:justify-self-start" })}
+              disabled={sending}
+              aria-busy={sending}
+              className={ctaVariants({ size: "lg", className: "sm:col-span-2 sm:justify-self-start disabled:opacity-70" })}
             >
-              <Send className="size-5" strokeWidth={1.5} aria-hidden="true" />
-              Enviar por WhatsApp
+              {sending ? (
+                <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Send className="size-5" strokeWidth={1.5} aria-hidden="true" />
+              )}
+              {sending ? "Enviando…" : "Enviar solicitud"}
             </button>
             <p className="text-xs text-muted-foreground sm:col-span-2">
               Usamos tus datos para atender tu solicitud. Consulta nuestro{" "}
@@ -235,4 +309,13 @@ export function ContactForm() {
       </Container>
     </section>
   );
+}
+
+// Espera el token del captcha hasta 8 s; corta antes si Cloudflare ya avisó que falló.
+async function waitForToken(token: { current: string | null }, failed: { current: boolean }, ms = 8000) {
+  const until = Date.now() + ms;
+  while (!token.current && !failed.current && Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  return token.current;
 }

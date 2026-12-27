@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { buildWhatsAppUrl, quoteMessage, quoteUrl } from "@/config/site";
-import { buildContactMessage, contactSchema } from "@/lib/contact";
+import {
+  buildContactMessage,
+  contactPayload,
+  contactSchema,
+  interestCatalogSlugs,
+  thanksHref,
+} from "@/lib/contact";
 
 describe("Enlaces de WhatsApp", () => {
   it("usa el número comercial 56 3708 1687", () => {
@@ -25,7 +31,7 @@ describe("Formulario de contacto", () => {
     ciudad: "Puebla",
     whatsapp: "55 1234 5678",
     tipo: "Fabricante" as const,
-    productos: ["Colorantes en polvo", "Envases"],
+    productos: ["colorantes-en-polvo", "esencias-hidrosolubles", "no-existe"],
     mensaje: "Necesito 40 L.",
   };
 
@@ -35,7 +41,7 @@ describe("Formulario de contacto", () => {
     expect(text).toContain("Ciudad/Estado: Puebla");
     expect(text).toContain("WhatsApp: 55 1234 5678");
     expect(text).toContain("Tipo de cliente: Fabricante");
-    expect(text).toContain("Productos de interés: Colorantes en polvo, Envases");
+    expect(text).toContain("Productos de interés: Colorantes en polvo, Esencias hidrosolubles");
     expect(text).toContain("Mensaje: Necesito 40 L.");
     expect(text).not.toContain("Empresa:");
   });
@@ -43,5 +49,38 @@ describe("Formulario de contacto", () => {
   it("rechaza un nombre vacío y un WhatsApp inválido", () => {
     expect(contactSchema.safeParse({ ...base, nombre: "" }).success).toBe(false);
     expect(contactSchema.safeParse({ ...base, whatsapp: "123" }).success).toBe(false);
+  });
+
+  it("arma el cuerpo de web-contact con el tipo en mayúsculas y solo intereses conocidos", () => {
+    const payload = contactPayload(contactSchema.parse(base));
+    expect(payload).toEqual({
+      name: "Ana López",
+      company: "",
+      city: "Puebla",
+      phone: "55 1234 5678",
+      customer_type: "FABRICANTE",
+      interests: ["colorantes-en-polvo", "esencias-hidrosolubles"],
+      message: "Necesito 40 L.",
+    });
+  });
+
+  it("lleva a Gracias solo con id de categoría, sin datos personales", () => {
+    expect(thanksHref(["colorantes-en-polvo", "x"])).toBe("/gracias?intereses=colorantes-en-polvo");
+    expect(thanksHref([])).toBe("/gracias");
+  });
+});
+
+describe("Intereses de Gracias", () => {
+  it("pasa los id a categorías del catálogo sin repetir", () => {
+    expect(interestCatalogSlugs("quimicos-para-alberca,blanqueadores-y-alcalis,colorantes-en-polvo")).toEqual([
+      "alcalinos-cloro-y-oxidantes",
+      "colores-en-polvo",
+    ]);
+  });
+
+  it("ignora lo desconocido o vacío", () => {
+    expect(interestCatalogSlugs("<script>,,")).toEqual([]);
+    expect(interestCatalogSlugs(undefined)).toEqual([]);
+    expect(interestCatalogSlugs(["esencias-corazon", "perlas-aromaticas"])).toEqual(["esencias-corazon", "perlas-aromaticas"]);
   });
 });

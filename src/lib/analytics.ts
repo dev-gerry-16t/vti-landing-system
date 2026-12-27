@@ -37,6 +37,11 @@ export function trackQuoteSent(items: ItemSource[]) {
   track("generate_lead", { currency: "MXN", value: itemsTotal(items), lead_source: "web_carrito" });
 }
 
+/** El formulario «Cuéntanos qué necesitas» quedó guardado (spec 018). Se manda desde el formulario, no desde «Gracias». */
+export function trackContactLead() {
+  track("generate_lead", { lead_source: "formulario_contacto" });
+}
+
 /** Texto con el que se reporta un enlace a WhatsApp: su `aria-label` o su texto, en una línea. */
 export function whatsAppLabel(link: Element): string {
   const label = (link.getAttribute("aria-label") || link.textContent || "").replace(/\s+/g, " ").trim();
@@ -64,6 +69,7 @@ export const PRODUCT_LISTS = {
   buscador_catalogo: "Buscador del catálogo",
   hero: "Precios de hoy (portada)",
   mayoreo_portada: "Mayoreo (portada)",
+  gracias: "Gracias (formulario)",
 } as const;
 export type ProductList = keyof typeof PRODUCT_LISTS;
 

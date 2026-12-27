@@ -2,7 +2,7 @@
 // El responsable, el correo y el domicilio salen de `site` para que cambien en un solo lugar.
 import { site } from "@/config/site";
 
-export const privacyUpdated = "23 de diciembre de 2026";
+export const privacyUpdated = "27 de diciembre de 2026";
 
 export type PrivacyBlock = { p: string } | { list: string[] };
 export type PrivacySection = { id: string; title: string; blocks: PrivacyBlock[] };
@@ -29,7 +29,7 @@ export const privacySections: PrivacySection[] = [
       { p: "Recabamos tus datos cuando nos los das directamente, por estos medios:" },
       {
         list: [
-          "Formulario de contacto del sitio: nombre, empresa (opcional), ciudad y estado, número de WhatsApp, tipo de cliente, productos de interés y el mensaje que escribas. El formulario no guarda tus datos en el sitio: arma un mensaje que tú envías por WhatsApp.",
+          "Formulario de contacto del sitio: nombre, empresa (opcional), ciudad y estado, número de WhatsApp, tipo de cliente, productos de interés y el mensaje que escribas. Guardamos tu solicitud, ligada a tu número de WhatsApp, para darte seguimiento por ese medio.",
           "Chat con Marti, nuestro asesor automatizado: los mensajes que escribas en la conversación.",
           "Tu cuenta de cliente en el sitio: correo electrónico y, si entras con Google, el nombre y la foto de perfil que Google comparte con nosotros. Cuando cotizas con tu cuenta, guardamos en ella tu nombre, WhatsApp, empresa y ciudad para no volver a pedírtelos. No usamos contraseñas: entras con Google o con un código que te enviamos por correo.",
           "WhatsApp, teléfono, correo electrónico, redes sociales o visita a sucursal: nombre, teléfono, correo electrónico y los datos de tu pedido.",
@@ -52,7 +52,7 @@ export const privacySections: PrivacySection[] = [
           "Atender tus preguntas y solicitudes de información.",
           "Elaborar y enviarte cotizaciones.",
           "Procesar, preparar y entregar tus pedidos, por paquetería o en sucursal.",
-          "Darte seguimiento por WhatsApp, teléfono o correo electrónico sobre tu cotización o pedido.",
+          "Darte seguimiento por WhatsApp, teléfono o correo electrónico sobre tu solicitud, cotización o pedido.",
           "Emitir tus facturas y cumplir nuestras obligaciones fiscales y legales.",
           "Atender aclaraciones, devoluciones y el programa de envase a cambio.",
         ],
@@ -141,7 +141,7 @@ export const privacySections: PrivacySection[] = [
         p: "Este sitio no usa cookies de publicidad. Usa Google Analytics para saber cuántas personas lo visitan, de dónde llegan y qué páginas y productos ven: Google guarda cookies con un identificador de tu navegador y recibe datos técnicos como el tipo de dispositivo, la ciudad aproximada y las páginas que abres. No le enviamos tu nombre, correo, teléfono ni el contenido de tus cotizaciones; solo qué productos ves, agregas o cotizas y sus importes. Puedes bloquear estas cookies en tu navegador o con el complemento de inhabilitación de Google Analytics, y el sitio sigue funcionando igual. Guarda en tu navegador los productos de tu carrito, hasta que los quites, y la conversación del chat mientras la pestaña está abierta. Esos datos no salen de tu equipo hasta que solicitas una cotización.",
       },
       {
-        p: "Si entras a tu cuenta, guardamos una cookie de sesión para que no tengas que entrar en cada página. Se borra al cerrar sesión. Los formularios para entrar y para cotizar usan Cloudflare Turnstile, que revisa señales técnicas de tu navegador para distinguir a una persona de un robot, sin mostrarte publicidad. La pantalla para entrar carga el botón oficial de Google, que puede usar sus propias cookies y se rige por el aviso de privacidad de Google.",
+        p: "Si entras a tu cuenta, guardamos una cookie de sesión para que no tengas que entrar en cada página. Se borra al cerrar sesión. Los formularios para entrar, para cotizar y de contacto usan Cloudflare Turnstile, que revisa señales técnicas de tu navegador para distinguir a una persona de un robot, sin mostrarte publicidad. La pantalla para entrar carga el botón oficial de Google, que puede usar sus propias cookies y se rige por el aviso de privacidad de Google.",
       },
       {
         p: "La sección Sucursal muestra un mapa de Google Maps, y el sitio tiene enlaces a WhatsApp, Facebook, Instagram y TikTok. Esos servicios pueden usar sus propias cookies cuando cargas el mapa o abres sus enlaces, y se rigen por sus propios avisos de privacidad.",

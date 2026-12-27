@@ -9,7 +9,7 @@ Que el cliente vea desde el hero qué vende VALMARTI y a qué precio, sin bajar 
 
 ## Qué cambia
 
-- La esfera de puntos del hero se ve 5 segundos. Luego se encoge y gira hacia el centro y en su lugar se abre una tarjeta «Precios de hoy» con 5 productos. A los 10 segundos la tarjeta se cierra y vuelve la esfera, en ciclo.
+- La esfera de puntos del hero se ve 3 segundos (antes 5; cambio del 27 dic 2026). Luego se encoge y gira hacia el centro y en su lugar se abre una tarjeta «Precios de hoy» con 5 productos. A los 10 segundos la tarjeta se cierra y vuelve la esfera, en ciclo.
 - Mientras el cursor o el foco del teclado están sobre la tarjeta, la tarjeta se queda.
 - Cada renglón lleva miniatura (`<SKU>_200.webp`), nombre, presentación, la marca «Mayoreo» cuando aplica y el precio antes de IVA. El renglón abre la ficha del SKU. Abajo, «Ver catálogo completo» abre `/catalogo`.
 - Los productos se eligen por SKU en `heroPicks` (`src/data/content.ts`): 3 de menudeo y 2 de mayoreo.
@@ -29,7 +29,7 @@ Que el cliente vea desde el hero qué vende VALMARTI y a qué precio, sin bajar 
 
 ## Cómo se comprueba
 
-1. En la portada, a los 5 s la esfera se convierte en la tarjeta con 5 renglones, que entran uno tras otro. A los 10 s vuelve la esfera.
+1. En la portada, a los 3 s la esfera se convierte en la tarjeta con 5 renglones, que entran uno tras otro. A los 10 s vuelve la esfera.
 2. Con el cursor sobre la tarjeta, la tarjeta no se va. Al quitarlo, se va a los 10 s.
 3. Cada renglón abre la ficha de su SKU. Las fotos que se piden son `_200.webp`.
 4. En un celular la tarjeta cabe en el lugar de la esfera.

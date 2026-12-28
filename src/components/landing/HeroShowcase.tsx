@@ -13,7 +13,7 @@ import type { HeroPick } from "@/lib/hero-picks";
 import { HeroSphere } from "./HeroSphere";
 
 /** Cuánto dura cada fase del ciclo (spec 016). */
-export const SPHERE_MS = 5000;
+export const SPHERE_MS = 3000;
 export const LIST_MS = 10000;
 
 function Thumb({ pick }: { pick: HeroPick }) {
@@ -86,7 +86,7 @@ function PriceCard({ picks }: { picks: HeroPick[] }) {
 }
 
 /**
- * Esfera del hero que tras 5 s se junta al centro y se convierte en una lista de precios;
+ * Esfera del hero que tras 3 s se junta al centro y se convierte en una lista de precios;
  * a los 10 s vuelve. Con el cursor o el foco en la lista, la lista se queda. Con movimiento
  * reducido se muestra la lista fija (spec 016).
  */

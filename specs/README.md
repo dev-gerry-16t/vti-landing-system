@@ -27,3 +27,4 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [015-buscador-catalogo-general.md](015-buscador-catalogo-general.md) | El buscador de la página del catálogo hace lo mismo que el del encabezado: sugiere de todo el catálogo y abre los resultados sin categoría ni filtros | implementado en TEST |
 | [016-hero-lista-precios.md](016-hero-lista-precios.md) | La esfera del hero se convierte cada ciclo en una tarjeta «Precios de hoy» con 3 productos de menudeo y 2 de mayoreo | implementado en TEST |
 | [017-analitica-listas.md](017-analitica-listas.md) | GA4: `view_item_list` y `select_item` para catálogo, buscadores, «Precios de hoy» del hero y carrusel de mayoreo | implementado en TEST |
+| [018-formulario-contacto-gracias.md](018-formulario-contacto-gracias.md) | El formulario de contacto guarda la solicitud y lleva a `/gracias` con productos de su interés; ya no abre WhatsApp solo | implementado |

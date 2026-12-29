@@ -4,7 +4,7 @@ import { CreditCard, FileText, LayoutDashboard, Package, Receipt, UserRound, typ
 export const clientNavigation: { href: string; label: string; icon: LucideIcon; soon?: boolean }[] = [
   { href: "/cliente", label: "Resumen", icon: LayoutDashboard },
   { href: "/cliente/cotizaciones", label: "Mis cotizaciones", icon: FileText },
-  { href: "/cliente/pedidos", label: "Mis pedidos", icon: Package, soon: true },
+  { href: "/cliente/pedidos", label: "Mis pedidos", icon: Package },
   { href: "/cliente/pagos", label: "Pagos", icon: CreditCard, soon: true },
   { href: "/cliente/facturas", label: "Facturas", icon: Receipt, soon: true },
   { href: "/cliente/cuenta", label: "Mi cuenta", icon: UserRound },
@@ -12,11 +12,6 @@ export const clientNavigation: { href: string; label: string; icon: LucideIcon; 
 
 /** Textos de las secciones que llegan después. */
 export const comingSoon = {
-  pedidos: {
-    title: "Mis pedidos",
-    description: "Sigue cada pedido, desde la confirmación hasta la entrega.",
-    icon: Package,
-  },
   pagos: {
     title: "Pagos",
     description: "El historial de tus pagos y sus pedidos relacionados.",

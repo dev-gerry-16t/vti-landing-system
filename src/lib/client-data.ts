@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { parseCustomer, parseQuotes, type ClientCustomer, type ClientQuote } from "@/lib/client-panel";
+import { parseOrderDetail, parseOrders, type ClientOrder, type ClientOrderDetail } from "@/lib/client-orders";
 import { createClient } from "@/lib/supabase/server";
 
 export type ClientAccount = {
@@ -48,4 +49,25 @@ export const loadQuotes = cache(async (): Promise<ClientQuote[] | null> => {
   const { data, error } = await supabase.rpc("my_quotes");
   if (error) return null;
   return parseQuotes(data);
+});
+
+/** Pedidos de la cuenta, del más reciente al más viejo (`my_orders`, spec 020). Null si la base falló. */
+export const loadOrders = cache(async (): Promise<ClientOrder[] | null> => {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("my_orders");
+  if (error) return null;
+  return parseOrders(data);
+});
+
+/**
+ * Un pedido de la cuenta por su folio (`my_order`). `undefined` si la base falló; null si no es de la
+ * cuenta o no existe.
+ */
+export const loadOrder = cache(async (folio: string): Promise<ClientOrderDetail | null | undefined> => {
+  const supabase = await createClient();
+  if (!supabase) return undefined;
+  const { data, error } = await supabase.rpc("my_order", { p_folio: folio });
+  if (error) return undefined;
+  return parseOrderDetail(data);
 });

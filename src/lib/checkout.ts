@@ -294,8 +294,8 @@ export function packagesLine(p: Packages): string {
 }
 
 export const freightServiceName: Record<FreightService, string> = {
-  OCURRE: "Recoger en la sucursal de la fletera (ocurre)",
-  HOME: "Entrega a domicilio de la fletera",
+  OCURRE: "Recoges en la sucursal de la fletera (ocurre)",
+  HOME: "Envío a domicilio: te lo llevan a tu dirección",
 };
 
 export const freightServiceShort: Record<FreightService, string> = {

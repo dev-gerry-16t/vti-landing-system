@@ -45,3 +45,7 @@ En la landing de test, con una cotización vigente de valmarti-test:
 6. Rechazado desde el backoffice: el checkout muestra el motivo y deja subir otro.
 7. Confirmado desde el backoffice: el checkout muestra el folio del pedido y «Ver mi pedido».
 8. Un código que no existe muestra el aviso.
+
+## Nota (29 dic 2026)
+
+Al elegir el reparto de VALMARTI, arriba del formulario aparece «Solo para direcciones a no más de {radio} km de nuestra sucursal. Al escribir tu código postal te decimos si llegamos.». El radio sale de `fulfillment_options` (spec 047 de la base), que también cambió los textos de las formas: «Recoge en sucursal» y «Te lo llevamos a tu domicilio».

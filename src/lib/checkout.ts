@@ -59,6 +59,8 @@ export type CheckoutData = {
     methods: FulfillmentMethod[];
     deliveryFeeMode: "FREE" | "FIXED";
     deliveryFee: number;
+    /** Hasta dónde llega el reparto propio, en km desde la sucursal; null si no hay radio. */
+    deliveryRadiusKm: number | null;
     sameDayEnabled: boolean;
     sameDayCutoff: string;
   };
@@ -163,6 +165,7 @@ export function parseCheckout(raw: unknown): CheckoutView {
       ),
       deliveryFeeMode: opt.delivery_fee_mode === "FIXED" ? "FIXED" : "FREE",
       deliveryFee: number(opt.delivery_fee),
+      deliveryRadiusKm: number(opt.delivery_radius_km) > 0 ? number(opt.delivery_radius_km) : null,
       sameDayEnabled: opt.same_day_enabled === true,
       sameDayCutoff: text(opt.same_day_cutoff),
     },

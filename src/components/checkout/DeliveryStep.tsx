@@ -144,7 +144,7 @@ function DeliveryForm({
   const [coverage, setCoverage] = useState<Coverage>("idle");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const { methods, deliveryFeeMode, deliveryFee, sameDayEnabled, sameDayCutoff } = data.options;
+  const { methods, deliveryFeeMode, deliveryFee, deliveryRadiusKm, sameDayEnabled, sameDayCutoff } = data.options;
 
   const update = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -250,6 +250,18 @@ function DeliveryForm({
           })}
         </div>
       </fieldset>
+
+      {isDelivery && (
+        <p className="flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/5 px-4 py-3 text-sm text-primary">
+          <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            {deliveryRadiusKm
+              ? `Solo para direcciones a no más de ${deliveryRadiusKm.toLocaleString("es-MX")} km de nuestra sucursal.`
+              : "Solo para direcciones cerca de nuestra sucursal."}{" "}
+            Al escribir tu código postal te decimos si llegamos.
+          </span>
+        </p>
+      )}
 
       {form.fulfillment === "PICKUP" && (
         <div className="space-y-4">

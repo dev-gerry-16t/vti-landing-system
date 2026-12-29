@@ -29,6 +29,7 @@ const open = {
     ],
     delivery_fee_mode: "FIXED",
     delivery_fee: 150,
+    delivery_radius_km: "10",
     same_day_enabled: true,
     same_day_cutoff: "12:00",
   },
@@ -68,6 +69,7 @@ describe("parseCheckout", () => {
       { service: "OCURRE", carrierName: "Tres Guerras", amount: 300, quotedAt: "2026-12-21T18:00:00Z" },
     ]);
     expect(view.lastAttempt?.rejectionReason).toBe("El monto no llegó");
+    expect(view.options.deliveryRadiusKm).toBe(10);
   });
 
   it("pagado solo trae el folio del pedido", () => {

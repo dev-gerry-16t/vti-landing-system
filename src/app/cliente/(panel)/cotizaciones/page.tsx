@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, FileText, Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import { Suspense } from "react";
 
-import { actionClass, EstadoBadge, outlineClass, PanelSkeleton, SectionTitle } from "@/components/client/ClientChrome";
-import { RequoteButton } from "@/components/client/RequoteButton";
-import { catalogHref, money } from "@/lib/catalog";
+import { actionClass, PanelSkeleton, SectionTitle } from "@/components/client/ClientChrome";
+import { QuoteList as QuoteTable } from "@/components/client/QuoteList";
+import { catalogHref } from "@/lib/catalog";
 import { loadQuotes } from "@/lib/client-data";
-import { shortDate } from "@/lib/client-panel";
 import { cn } from "@/lib/utils";
 
 async function QuoteList() {
@@ -37,55 +36,13 @@ async function QuoteList() {
     );
   }
 
-  return (
-    <section className="overflow-hidden rounded-xl border border-border bg-background">
-      <div className="flex items-center justify-between border-b border-border p-5">
-        <h2 className="font-display text-sm font-semibold text-primary">Historial</h2>
-        <span className="text-xs text-muted-foreground">
-          {quotes.length} {quotes.length === 1 ? "cotización" : "cotizaciones"}
-        </span>
-      </div>
-      <div className="hidden grid-cols-[1.2fr_0.8fr_0.8fr_1fr_auto] gap-3 bg-mist/60 px-6 py-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground lg:grid">
-        <span>Folio / fecha</span>
-        <span>Productos</span>
-        <span>Estado</span>
-        <span>Total con IVA</span>
-        <span className="w-[300px]">Acciones</span>
-      </div>
-      {quotes.map((quote) => (
-        <article
-          key={quote.id}
-          aria-label={quote.folio}
-          className="grid items-center gap-3 border-b border-border p-5 last:border-0 lg:grid-cols-[1.2fr_0.8fr_0.8fr_1fr_auto] lg:px-6"
-        >
-          <div>
-            <p className="text-sm font-semibold text-primary">{quote.folio}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              {shortDate(quote.createdAt)}
-              {quote.estado === "VIGENTE" && ` · válida al ${shortDate(quote.validUntil)}`}
-            </p>
-          </div>
-          <p className="text-xs text-foreground">
-            {quote.itemCount} {quote.itemCount === 1 ? "producto" : "productos"}
-          </p>
-          <EstadoBadge estado={quote.estado} />
-          <p className="text-sm font-semibold text-primary">{money(quote.total)}</p>
-          <div className="flex flex-wrap items-start gap-2 lg:w-[300px] lg:justify-end">
-            <Link href={`/cotizaciones/${quote.publicCode}`} className={outlineClass}>
-              Ver <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
-            <RequoteButton quoteId={quote.id} folio={quote.folio} />
-          </div>
-        </article>
-      ))}
-    </section>
-  );
+  return <QuoteTable quotes={quotes} />;
 }
 
 export default function ClientQuotesPage() {
   return (
     <>
-      <SectionTitle title="Mis cotizaciones" description="Consulta tus cotizaciones y vuelve a cotizar en un clic, con precios de hoy.">
+      <SectionTitle title="Mis cotizaciones" description="Paga tus cotizaciones vigentes, sigue las pagadas y vuelve a cotizar en un clic, con precios de hoy.">
         <Link href="/carrito" className={actionClass}>
           <Plus className="size-4" aria-hidden="true" />
           Nueva cotización

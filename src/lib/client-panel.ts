@@ -1,6 +1,9 @@
 /** Panel del cliente (spec 004): forma de los datos de `my_*` y formatos. Puro, sin Supabase. */
 
-export type QuoteEstado = "VIGENTE" | "VENCIDA" | "CANCELADA";
+export type QuoteEstado = "VIGENTE" | "VENCIDA" | "CANCELADA" | "PAGADA";
+
+/** Comprobante del checkout (spec 019): en revisión o rechazado; null si no hay o ya se confirmó. */
+export type QuotePago = "EN_REVISION" | "RECHAZADO" | null;
 
 export type ClientQuote = {
   id: string;
@@ -11,6 +14,9 @@ export type ClientQuote = {
   total: number;
   publicCode: string;
   itemCount: number;
+  /** Folio del pedido cuando está pagada (spec 021). */
+  orderFolio: string;
+  pago: QuotePago;
 };
 
 export type ClientCustomer = {
@@ -36,7 +42,9 @@ export function parseQuotes(rows: unknown): ClientQuote[] {
     if (!row || typeof row !== "object") return [];
     const r = row as Record<string, unknown>;
     if (!text(r.id) || !text(r.folio) || !text(r.public_code)) return [];
-    const estado = r.estado === "VENCIDA" || r.estado === "CANCELADA" ? r.estado : "VIGENTE";
+    const estado: QuoteEstado =
+      r.estado === "VENCIDA" || r.estado === "CANCELADA" || r.estado === "PAGADA" ? r.estado : "VIGENTE";
+    const pago: QuotePago = r.pago === "EN_REVISION" || r.pago === "RECHAZADO" ? r.pago : null;
     return [
       {
         id: text(r.id),
@@ -47,6 +55,8 @@ export function parseQuotes(rows: unknown): ClientQuote[] {
         total: number(r.total),
         publicCode: text(r.public_code),
         itemCount: number(r.item_count),
+        orderFolio: text(r.order_folio),
+        pago,
       },
     ];
   });
@@ -79,6 +89,7 @@ export const estadoLabel: Record<QuoteEstado, string> = {
   VIGENTE: "Vigente",
   VENCIDA: "Vencida",
   CANCELADA: "Cancelada",
+  PAGADA: "Pagada",
 };
 
 /** "15 dic 2026", en la hora de la Ciudad de México. */

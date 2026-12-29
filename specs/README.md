@@ -30,3 +30,4 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [018-formulario-contacto-gracias.md](018-formulario-contacto-gracias.md) | El formulario de contacto guarda la solicitud y lleva a `/gracias` con productos de su interés; ya no abre WhatsApp solo | implementado |
 | [019-checkout.md](019-checkout.md) | `/checkout/{código}`: entrega, datos para transferir y comprobante; cambia según el estado (en revisión, rechazado, vencido, pagado). Depende de la base 004, 043 y 044 | implementado en TEST |
 | [020-mis-pedidos.md](020-mis-pedidos.md) | Mis pedidos del panel: lista, detalle con envío y guía, y «Ya lo recibí». Depende de la base 044 | implementado en TEST |
+| [021-filtros-cotizaciones.md](021-filtros-cotizaciones.md) | Mis cotizaciones abre con las vigentes y filtra pagadas y vencidas; «Pagar» y «Ver pedido» según el estado. Depende de la base 045 | implementado en TEST |

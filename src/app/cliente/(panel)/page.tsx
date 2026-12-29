@@ -109,6 +109,16 @@ async function Overview() {
                 <Link href={`/cotizaciones/${last.publicCode}`} className={actionClass}>
                   Ver cotización <ArrowUpRight className="size-4" aria-hidden="true" />
                 </Link>
+                {last.estado === "VIGENTE" && (
+                  <Link href={`/checkout/${last.publicCode}`} className={outlineClass}>
+                    Pagar
+                  </Link>
+                )}
+                {last.estado === "PAGADA" && last.orderFolio && (
+                  <Link href={`/cliente/pedidos/${encodeURIComponent(last.orderFolio)}`} className={outlineClass}>
+                    Ver pedido
+                  </Link>
+                )}
                 <RequoteButton quoteId={last.id} folio={last.folio} />
               </div>
             </div>

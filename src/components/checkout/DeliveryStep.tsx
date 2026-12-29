@@ -12,6 +12,7 @@ import { money } from "@/lib/catalog";
 import {
   addressLine,
   freightServiceName,
+  maskEmail,
   packagesLine,
   parseShippingOptions,
   type CheckoutData,
@@ -470,7 +471,9 @@ function DeliveryForm({
         />
       )}
 
-      {form.mode && (
+      {form.mode && data.quote.accountEmail && <AccountEmail masked={data.quote.accountEmail} />}
+
+      {form.mode && !data.quote.accountEmail && (
         <Field label="Correo para ver tu pedido en tu cuenta" hint="Opcional">
           <input
             type="email"
@@ -493,6 +496,35 @@ function DeliveryForm({
         Continuar al pago
       </button>
     </form>
+  );
+}
+
+/**
+ * La cotización ya es de una cuenta: no se pide correo. El link se comparte sin sesión, así que la base manda
+ * el correo enmascarado; si quien abre es esa cuenta, se muestra completo.
+ */
+function AccountEmail({ masked }: { masked: string }) {
+  const [email, setEmail] = useState(masked);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    let current = true;
+    void supabase.auth.getUser().then(({ data }) => {
+      const mine = data.user?.email ?? "";
+      if (current && mine && maskEmail(mine) === masked) setEmail(mine.toLowerCase());
+    });
+    return () => {
+      current = false;
+    };
+  }, [masked]);
+
+  return (
+    <div className="text-xs">
+      <p className="font-semibold text-primary">Tu cuenta</p>
+      <p className="mt-1.5 rounded-lg border border-border bg-mist/60 px-3 py-2.5 text-sm text-foreground">{email}</p>
+      <p className="mt-1 text-muted-foreground">Sigue tu pedido y su envío en Mi VALMARTI con esta cuenta.</p>
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { packagesLine, parseCheckout, parseShippingOptions } from "@/lib/checkout";
+import { maskEmail, packagesLine, parseCheckout, parseShippingOptions } from "@/lib/checkout";
 import { parseOrderDetail } from "@/lib/client-orders";
 import { addressFromComponents } from "@/lib/google-maps";
 
@@ -164,5 +164,19 @@ describe("Mis pedidos con guía del cliente", () => {
     expect(order?.deliveryZone).toBe("NATIONAL");
     expect(order?.carrierName).toBe("");
     expect(order?.canUploadLabel).toBe(true);
+  });
+});
+
+describe("correo de la cuenta en el checkout", () => {
+  it("enmascara igual que la base", () => {
+    expect(maskEmail("Gerardo@Example.com")).toBe("ge•••@example.com");
+    expect(maskEmail("a@b.c")).toBe("a•••@b.c");
+    expect(maskEmail("sin-arroba")).toBe("");
+  });
+
+  it("lee el correo de la cuenta de la cotización", () => {
+    const view = parseCheckout({ state: "OPEN", quote: { account_email: "ge•••@hotmail.com", items: [] } });
+    if (!("quote" in view)) throw new Error("sin cotización");
+    expect(view.quote.accountEmail).toBe("ge•••@hotmail.com");
   });
 });

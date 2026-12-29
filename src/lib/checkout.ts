@@ -53,6 +53,8 @@ export type CheckoutData = {
   quote: {
     folio: string;
     contactName: string;
+    /** Correo enmascarado de la cuenta que ya verá el pedido; vacío si la cotización no es de una cuenta. */
+    accountEmail: string;
     createdAt: string;
     validUntil: string;
     subtotal: number;
@@ -124,6 +126,13 @@ export function parsePackages(value: unknown): Packages | null {
   return { packages: number(p.packages), weightKg: number(p.weight_kg) };
 }
 
+/** «ge•••@gmail.com», igual que `mask_email` de la base. */
+export function maskEmail(email: string): string {
+  const [local, domain] = email.toLowerCase().split("@");
+  if (!local || !domain) return "";
+  return `${local.slice(0, 2)}•••@${domain}`;
+}
+
 /** Teléfono a 10 dígitos, como se escribe en el formulario (la base lo guarda con +52). */
 export const localPhone = (phone: string) => phone.replace(/^\+?52/, "").replace(/\D/g, "").slice(-10);
 
@@ -165,6 +174,7 @@ export function parseCheckout(raw: unknown): CheckoutView {
     quote: {
       folio: text(q.folio),
       contactName: text(q.contact_name),
+      accountEmail: text(q.account_email),
       createdAt: text(q.created_at),
       validUntil: text(q.valid_until),
       subtotal: number(q.subtotal),

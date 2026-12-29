@@ -33,3 +33,4 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [021-filtros-cotizaciones.md](021-filtros-cotizaciones.md) | Mis cotizaciones abre con las vigentes y filtra pagadas y vencidas; «Pagar» y «Ver pedido» según el estado. Depende de la base 045 | implementado en TEST |
 | [022-cotizacion-pagada.md](022-cotizacion-pagada.md) | La cotización pagada muestra su pedido en lugar del PDF y «Volver a cotizar» en lugar de pagar; el pedido solo con sesión | implementado en TEST |
 | [023-miniaturas-checkout-pedido.md](023-miniaturas-checkout-pedido.md) | Foto pequeña de cada producto en el checkout y en el detalle del pedido. Depende de la base 046 | implementado en TEST |
+| [024-letra-sistema-formularios.md](024-letra-sistema-formularios.md) | Segoe UI (letra del sistema) en checkout, panel del cliente y formularios; el resto conserva las fuentes del manual | implementado en TEST |

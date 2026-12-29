@@ -347,7 +347,7 @@ export function SignInForm({
 export function SignIn() {
   const params = useSearchParams();
   return (
-    <main className="bg-mist">
+    <main className="system-type bg-mist">
       <div className="mx-auto grid min-h-[calc(100vh-10rem)] w-full max-w-5xl items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_440px] lg:py-20">
         {/* Por qué tener cuenta */}
         <section className="hidden lg:block">

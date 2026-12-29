@@ -24,7 +24,7 @@ type PageProps = { params: Promise<{ codigo: string }> };
 /** Checkout de una cotización (spec 019): entrega, datos para transferir y comprobante. */
 export default function CheckoutPage({ params }: PageProps) {
   return (
-    <main className="min-h-[70dvh] bg-mist/45">
+    <main className="system-type min-h-[70dvh] bg-mist/45">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:px-8 lg:py-14">
         <Suspense
           fallback={

@@ -263,7 +263,7 @@ export function QuoteRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[92dvh] max-w-lg overflow-y-auto rounded-3xl border-border p-6 sm:p-8">
+      <DialogContent className="system-type max-h-[92dvh] max-w-lg overflow-y-auto rounded-3xl border-border p-6 sm:p-8">
         {result ? (
           <div className="text-center">
             <CheckCircle2 className="mx-auto size-12 text-accent" aria-hidden="true" />

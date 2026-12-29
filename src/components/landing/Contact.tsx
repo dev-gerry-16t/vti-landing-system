@@ -236,7 +236,7 @@ export function ContactForm() {
             <form
               onSubmit={(event) => void handleSubmit(onSubmit)(event)}
               noValidate
-              className="relative grid gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2 md:p-9"
+              className="system-type relative grid gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2 md:p-9"
             >
               <Field id="nombre" label="Nombre" error={errors.nombre?.message}>
                 <Input

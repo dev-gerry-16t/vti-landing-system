@@ -38,6 +38,7 @@ type PlacesLibrary = {
 export type GoogleMap = {
   setCenter(position: LatLngLiteral): void;
   setZoom(zoom: number): void;
+  addListener(event: string, handler: (event: { latLng?: { lat(): number; lng(): number } | null }) => void): { remove(): void };
 };
 
 export type GoogleMarker = {
@@ -130,7 +131,8 @@ export type PlaceAddress = { street: string; postalCode: string; municipality: s
 
 /**
  * Convierte los componentes de Google en los campos del formulario.
- * Calle y número + colonia; municipio o alcaldía (nivel 2, o la localidad si no viene); estado.
+ * Calle y número + colonia; municipio o alcaldía (nivel 2; en la CDMX la alcaldía viene como nivel 3; si no, la
+ * localidad); estado.
  */
 export function addressFromComponents(components: AddressComponent[]): PlaceAddress {
   const find = (...types: string[]) => {
@@ -147,7 +149,7 @@ export function addressFromComponents(components: AddressComponent[]): PlaceAddr
   return {
     street,
     postalCode: find("postal_code"),
-    municipality: find("administrative_area_level_2", "locality"),
+    municipality: find("administrative_area_level_2", "administrative_area_level_3", "locality"),
     state: find("administrative_area_level_1"),
   };
 }

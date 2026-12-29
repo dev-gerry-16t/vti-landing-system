@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 type Suggestion = { id: string; main: string; secondary: string; prediction: PlacePrediction };
 
 /**
- * Busca la dirección con Google y la muestra en un mapa con pin (spec 025).
+ * Busca la dirección con Google o la marca tocando el mapa; el pin se puede arrastrar (spec 025).
  * Si Google no está disponible no muestra nada: el formulario de abajo sigue sirviendo.
  */
 export function AddressFinder({
@@ -42,7 +42,7 @@ export function AddressFinder({
   return (
     <div className="space-y-3 sm:col-span-2">
       <PlaceSearch onPlace={onPlace} onUnavailable={unavailable} />
-      {position && <PinMap position={position} onPin={onPin} onUnavailable={unavailable} />}
+      <PinMap position={position} onPin={onPin} onUnavailable={unavailable} />
     </div>
   );
 }
@@ -199,18 +199,22 @@ function PlaceSearch({
   );
 }
 
+// Sin dirección todavía, el mapa abre sobre la zona metropolitana.
+const METRO_CENTER: LatLngLiteral = { lat: 19.47, lng: -99.12 };
+
 function PinMap({
   position,
   onPin,
   onUnavailable,
 }: {
-  position: LatLngLiteral;
+  position: LatLngLiteral | null;
   onPin: (position: LatLngLiteral) => void;
   onUnavailable: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<GoogleMap | null>(null);
   const marker = useRef<GoogleMarker | null>(null);
+  const makeMarker = useRef<((at: LatLngLiteral) => void) | null>(null);
   const pinHandler = useRef(onPin);
   const first = useRef(position);
 
@@ -225,17 +229,31 @@ function PinMap({
         const lib = await loadMapAndMarker();
         if (!current || !box.current) return;
         map.current = new lib.Map(box.current, {
-          center: first.current,
-          zoom: 17,
+          center: first.current ?? METRO_CENTER,
+          zoom: first.current ? 17 : 10,
           disableDefaultUI: true,
           zoomControl: true,
           gestureHandling: "cooperative",
           clickableIcons: false,
         });
-        marker.current = new lib.Marker({ map: map.current, position: first.current, draggable: true, title: "Tu dirección" });
-        marker.current.addListener("dragend", () => {
-          const p = marker.current?.getPosition();
-          if (p) pinHandler.current({ lat: p.lat(), lng: p.lng() });
+        makeMarker.current = (at) => {
+          if (marker.current) {
+            marker.current.setPosition(at);
+            return;
+          }
+          marker.current = new lib.Marker({ map: map.current, position: at, draggable: true, title: "Tu dirección" });
+          marker.current.addListener("dragend", () => {
+            const p = marker.current?.getPosition();
+            if (p) pinHandler.current({ lat: p.lat(), lng: p.lng() });
+          });
+        };
+        if (first.current) makeMarker.current(first.current);
+        // Tocar el mapa pone (o mueve) el pin ahí.
+        map.current.addListener("click", (event: { latLng?: { lat(): number; lng(): number } | null }) => {
+          if (!event.latLng) return;
+          const at = { lat: event.latLng.lat(), lng: event.latLng.lng() };
+          makeMarker.current?.(at);
+          pinHandler.current(at);
         });
       } catch {
         if (current) onUnavailable();
@@ -245,22 +263,29 @@ function PinMap({
       current = false;
       marker.current?.setMap(null);
       marker.current = null;
+      makeMarker.current = null;
       map.current = null;
     };
   }, [onUnavailable]);
 
-  // Una dirección nueva mueve el mapa; arrastrar el pin no (ya está ahí).
+  // Una dirección buscada mueve el mapa; tocar o arrastrar el pin no (ya está ahí).
   useEffect(() => {
+    if (!position) return;
     const p = marker.current?.getPosition();
     if (p && Math.abs(p.lat() - position.lat) < 1e-7 && Math.abs(p.lng() - position.lng) < 1e-7) return;
-    marker.current?.setPosition(position);
+    makeMarker.current?.(position);
     map.current?.setCenter(position);
+    map.current?.setZoom(17);
   }, [position]);
 
   return (
     <div>
-      <div ref={box} className="h-56 w-full overflow-hidden rounded-xl border border-border bg-mist" role="region" aria-label="Mapa de tu dirección" />
-      <p className="mt-1.5 text-xs text-muted-foreground">¿El pin no quedó en tu puerta? Arrástralo al lugar correcto.</p>
+      <div ref={box} className="h-64 w-full overflow-hidden rounded-xl border border-border bg-mist" role="region" aria-label="Mapa para marcar tu dirección" />
+      <p className="mt-1.5 text-xs text-muted-foreground">
+        {position
+          ? "¿El pin no quedó en tu puerta? Arrástralo o toca el lugar correcto."
+          : "¿No la encuentras? Toca el mapa en el lugar de entrega y llenamos la dirección."}
+      </p>
     </div>
   );
 }

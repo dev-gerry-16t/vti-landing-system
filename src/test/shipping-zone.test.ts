@@ -129,6 +129,20 @@ describe("dirección de Google", () => {
     });
   });
 
+  it("en la CDMX la alcaldía viene como nivel 3", () => {
+    const address = addressFromComponents([
+      { longText: "Plaza de la Constitución", shortText: "Pl. de la Constitución", types: ["route"] },
+      { longText: "1", shortText: "1", types: ["street_number"] },
+      { longText: "Centro", shortText: "Centro", types: ["sublocality_level_1", "sublocality", "political"] },
+      { longText: "Ciudad de México", shortText: "CDMX", types: ["locality", "political"] },
+      { longText: "Cuauhtémoc", shortText: "Cuauhtémoc", types: ["administrative_area_level_3", "political"] },
+      { longText: "Ciudad de México", shortText: "CDMX", types: ["administrative_area_level_1", "political"] },
+      { longText: "06000", shortText: "06000", types: ["postal_code"] },
+    ]);
+    expect(address.municipality).toBe("Cuauhtémoc");
+    expect(address.street).toBe("Plaza de la Constitución 1, Centro");
+  });
+
   it("sin nivel 2 usa la localidad; sin calle queda vacía", () => {
     const address = addressFromComponents([
       { longText: "Ecatepec de Morelos", shortText: "Ecatepec", types: ["locality", "political"] },

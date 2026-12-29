@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Building2, Loader2, PackageCheck, Store, Tag, Truck } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { actionClass, outlineClass } from "@/components/client/ClientChrome";
 import { AddressFinder } from "@/components/checkout/AddressFinder";
@@ -267,9 +267,44 @@ function DeliveryForm({
     setError("");
   }, []);
 
-  const onPin = useCallback((point: LatLngLiteral) => {
-    setForm((f) => ({ ...f, position: point, locationSource: "PIN" }));
-  }, []);
+  // Pin puesto o movido en el mapa: se pide la dirección de ese punto. Un ajuste fino (menos de 50 m) de una
+  // dirección buscada conserva lo que eligió el cliente.
+  const formRef = useRef(form);
+  useEffect(() => {
+    formRef.current = form;
+  }, [form]);
+  const pinRequest = useRef(0);
+  const [locating, setLocating] = useState(false);
+  const onPin = useCallback(
+    async (point: LatLngLiteral) => {
+      const before = formRef.current;
+      setForm((f) => ({ ...f, position: point, locationSource: "PIN" }));
+      setError("");
+      if (before.locationSource === "PLACES" && before.position && metersBetween(before.position, point) < 50) return;
+      const supabase = createClient();
+      if (!supabase) return;
+      const request = ++pinRequest.current;
+      setLocating(true);
+      const { data: found } = await supabase.functions.invoke<{
+        found?: boolean;
+        street?: string;
+        postal_code?: string;
+        municipality?: string;
+        state?: string;
+      }>("geocode-postal-code", { body: { code, lat: point.lat, lng: point.lng } });
+      if (request !== pinRequest.current) return;
+      setLocating(false);
+      if (!found?.found) return;
+      setForm((f) => ({
+        ...f,
+        street: found.street || f.street,
+        postalCode: /^\d{5}$/.test(found.postal_code ?? "") ? found.postal_code! : f.postalCode,
+        municipality: found.municipality || f.municipality,
+        state: found.state || f.state,
+      }));
+    },
+    [code],
+  );
 
   const fulfillment: Fulfillment | null = form.mode === "PICKUP" ? "PICKUP" : choice;
   const ready =
@@ -373,7 +408,13 @@ function DeliveryForm({
 
       {isShip && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <AddressFinder position={form.position} onPlace={onPlace} onPin={onPin} />
+          <AddressFinder position={form.position} onPlace={onPlace} onPin={(point) => void onPin(point)} />
+          {locating && (
+            <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground sm:col-span-2">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              Buscando la dirección de ese punto…
+            </p>
+          )}
           <Field label="Calle, número y colonia" hint={streetRequired ? undefined : "Opcional"} className="sm:col-span-2">
             <input autoComplete="street-address" value={form.street} onChange={(e) => update("street", e.target.value)} className={fieldClass} />
           </Field>
@@ -481,6 +522,13 @@ function ModeCard({
       {description && <span className="text-xs text-muted-foreground">{description}</span>}
     </label>
   );
+}
+
+/** Distancia aproximada en metros entre dos puntos cercanos. */
+function metersBetween(a: LatLngLiteral, b: LatLngLiteral) {
+  const dLat = (b.lat - a.lat) * 111_320;
+  const dLng = (b.lng - a.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(dLat, dLng);
 }
 
 const zoneText = (data: ShippingOptions) => {

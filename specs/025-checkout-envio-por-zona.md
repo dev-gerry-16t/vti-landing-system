@@ -45,3 +45,4 @@ El cliente ya no elige entre reparto y fletera: elige recoger o envío, escribe 
 - Una dirección guardada que se vuelve a editar conserva su punto como `PIN`.
 - El aviso de privacidad suma Google Maps en el paso de envío y los datos de la guía del cliente.
 - Pruebas: `src/test/shipping-zone.test.ts`.
+- Marcar en el mapa (pedido del usuario, 29 dic 2026): el mapa se ve desde el inicio, sobre la zona metropolitana. Tocarlo pone el pin y la función `geocode-postal-code` (con `lat` y `lng`, llave del servidor) devuelve calle, colonia, CP, municipio y estado de ese punto. Mover el pin menos de 50 m de una dirección buscada conserva la dirección elegida. En la CDMX la alcaldía viene como `administrative_area_level_3`.

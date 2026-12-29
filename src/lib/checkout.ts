@@ -10,8 +10,12 @@ export type CheckoutState =
   | "UNAVAILABLE"
   | "PAID";
 
-export type Fulfillment = "PICKUP" | "DELIVERY" | "FREIGHT_COLLECT";
+export type Fulfillment = "PICKUP" | "DELIVERY" | "FREIGHT_COLLECT" | "CUSTOMER_LABEL";
 export type FreightService = "OCURRE" | "HOME";
+/** Zona de la dirección (spec 048 de la base): LOCAL dentro del radio, METRO área metropolitana, NATIONAL el resto. */
+export type DeliveryZone = "LOCAL" | "METRO" | "NATIONAL";
+export type LocationSource = "PLACES" | "PIN" | "POSTAL_CODE";
+export type Packages = { packages: number; weightKg: number };
 
 export type CheckoutItem = {
   sku: string;
@@ -30,6 +34,8 @@ export type CheckoutAddress = {
   municipality: string;
   state: string;
   references: string;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export type FulfillmentMethod = {
@@ -67,6 +73,13 @@ export type CheckoutData = {
   checkout: {
     fulfillment: Fulfillment;
     freightService: FreightService | null;
+    deliveryZone: DeliveryZone | null;
+    carrierCode: string;
+    carrierName: string;
+    /** Días mínimos del reparto metropolitano; null fuera de METRO. */
+    leadDays: number | null;
+    /** Bultos y peso estimados, solo con «Yo mando mi guía». */
+    packages: Packages | null;
     pickupName: string;
     address: CheckoutAddress | null;
     deliveryFee: number;
@@ -93,10 +106,23 @@ const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 const list = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.map(record) : []);
 
-const fulfillments: Fulfillment[] = ["PICKUP", "DELIVERY", "FREIGHT_COLLECT"];
+const fulfillments: Fulfillment[] = ["PICKUP", "DELIVERY", "FREIGHT_COLLECT", "CUSTOMER_LABEL"];
 const isFulfillment = (value: unknown): value is Fulfillment => fulfillments.includes(value as Fulfillment);
 const freightService = (value: unknown): FreightService | null =>
   value === "OCURRE" || value === "HOME" ? value : null;
+const deliveryZone = (value: unknown): DeliveryZone | null =>
+  value === "LOCAL" || value === "METRO" || value === "NATIONAL" ? value : null;
+const coordinate = (value: unknown): number | null => {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+};
+const nullableNumber = (value: unknown): number | null => (value === null || value === undefined ? null : number(value));
+export function parsePackages(value: unknown): Packages | null {
+  const p = record(value);
+  if (p.packages === undefined || p.packages === null) return null;
+  return { packages: number(p.packages), weightKg: number(p.weight_kg) };
+}
 
 /** Teléfono a 10 dígitos, como se escribe en el formulario (la base lo guarda con +52). */
 export const localPhone = (phone: string) => phone.replace(/^\+?52/, "").replace(/\D/g, "").slice(-10);
@@ -112,6 +138,8 @@ export function parseAddress(value: unknown): CheckoutAddress | null {
     municipality: text(a.municipality),
     state: text(a.state),
     references: text(a.references),
+    latitude: coordinate(a.latitude),
+    longitude: coordinate(a.longitude),
   };
 }
 
@@ -174,6 +202,11 @@ export function parseCheckout(raw: unknown): CheckoutView {
         ? {
             fulfillment: c.fulfillment,
             freightService: freightService(c.freight_service),
+            deliveryZone: deliveryZone(c.delivery_zone),
+            carrierCode: text(c.carrier_code),
+            carrierName: text(c.carrier_name),
+            leadDays: nullableNumber(c.lead_days),
+            packages: parsePackages(c.packages),
             pickupName: text(c.pickup_name),
             address: parseAddress(c.address),
             deliveryFee: number(c.delivery_fee),
@@ -193,6 +226,61 @@ export function parseCheckout(raw: unknown): CheckoutView {
         ? { status: last.status, submittedAt: text(last.submitted_at), rejectionReason: text(last.rejection_reason) }
         : null,
   };
+}
+
+export type Carrier = { code: string; name: string; services: FreightService[] };
+
+/** Una forma de envío que la base ofrece para la dirección (`checkout_shipping_options`). */
+export type ShippingOption =
+  | { fulfillment: "DELIVERY"; fee: number; feeWithTax: number; leadDays: number | null }
+  | { fulfillment: "FREIGHT_COLLECT"; carriers: Carrier[] }
+  | { fulfillment: "CUSTOMER_LABEL"; packages: Packages | null };
+
+export type ShippingOptions = {
+  zone: DeliveryZone;
+  locationSource: LocationSource | null;
+  distanceKm: number | null;
+  /** El CP no está en la caché: hay que pedir sus coordenadas y volver a preguntar. */
+  needsGeocode: boolean;
+  options: ShippingOption[];
+};
+
+export function parseShippingOptions(raw: unknown): ShippingOptions | null {
+  const r = record(raw);
+  const zone = deliveryZone(r.zone);
+  if (!zone) return null;
+  const source = r.location_source;
+  return {
+    zone,
+    locationSource: source === "PLACES" || source === "PIN" || source === "POSTAL_CODE" ? source : null,
+    distanceKm: nullableNumber(r.distance_km),
+    needsGeocode: r.needs_geocode === true,
+    options: list(r.options).flatMap((o): ShippingOption[] => {
+      if (o.fulfillment === "DELIVERY") {
+        return [{ fulfillment: "DELIVERY", fee: number(o.fee), feeWithTax: number(o.fee_with_tax), leadDays: nullableNumber(o.lead_days) }];
+      }
+      if (o.fulfillment === "FREIGHT_COLLECT") {
+        const carriers = list(o.carriers).flatMap((c): Carrier[] => {
+          const services = (Array.isArray(c.services) ? c.services : []).flatMap((s) => {
+            const service = freightService(s);
+            return service ? [service] : [];
+          });
+          return text(c.code) && services.length ? [{ code: text(c.code), name: text(c.name), services }] : [];
+        });
+        return carriers.length ? [{ fulfillment: "FREIGHT_COLLECT", carriers }] : [];
+      }
+      if (o.fulfillment === "CUSTOMER_LABEL") {
+        return [{ fulfillment: "CUSTOMER_LABEL", packages: parsePackages(o.packages) }];
+      }
+      return [];
+    }),
+  };
+}
+
+/** «6 bultos · 30 kg aprox.» */
+export function packagesLine(p: Packages): string {
+  const kg = p.weightKg.toLocaleString("es-MX", { maximumFractionDigits: 1 });
+  return `${p.packages} ${p.packages === 1 ? "bulto" : "bultos"} · ${kg} kg aprox.`;
 }
 
 export const freightServiceName: Record<FreightService, string> = {

@@ -1,31 +1,47 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Building2, Loader2, MapPin, Store, Truck } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { Building2, Loader2, PackageCheck, Store, Tag, Truck } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { actionClass, outlineClass } from "@/components/client/ClientChrome";
+import { AddressFinder } from "@/components/checkout/AddressFinder";
 import { cardClass, ErrorNote, Field, fieldClass, StepTitle, errorMessage } from "@/components/checkout/shared";
 import { track } from "@/lib/analytics";
 import { money } from "@/lib/catalog";
 import {
   addressLine,
   freightServiceName,
+  packagesLine,
+  parseShippingOptions,
   type CheckoutData,
   type FreightService,
   type Fulfillment,
+  type LocationSource,
+  type ShippingOptions,
 } from "@/lib/checkout";
+import type { LatLngLiteral, PlaceAddress } from "@/lib/google-maps";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 export type PickupInfo = { address: string; hours: string[]; mapsUrl: string };
 
-const methodIcon: Record<Fulfillment, typeof Store> = { PICKUP: Store, DELIVERY: MapPin, FREIGHT_COLLECT: Truck };
+type Mode = "PICKUP" | "SHIP";
+type ShipFulfillment = Exclude<Fulfillment, "PICKUP">;
 
-type Coverage = "idle" | "checking" | "YES" | "NO" | "UNKNOWN" | "ERROR";
+const shipMethods: Fulfillment[] = ["DELIVERY", "FREIGHT_COLLECT", "CUSTOMER_LABEL"];
+
+const labelNotice = "Después de pagar subes tu guía en Mis pedidos. Revisa que tu paquetería acepte estos productos.";
+
+type Shipping =
+  | { status: "loading" }
+  | { status: "ready"; data: ShippingOptions }
+  | { status: "error"; message: string };
 
 type Form = {
-  fulfillment: Fulfillment | null;
+  mode: Mode | null;
+  choice: ShipFulfillment | null;
+  carrierCode: string;
   freightService: FreightService | null;
   pickupName: string;
   recipientName: string;
@@ -35,15 +51,20 @@ type Form = {
   municipality: string;
   state: string;
   references: string;
+  position: LatLngLiteral | null;
+  locationSource: LocationSource | null;
   contactEmail: string;
 };
 
-function initialForm(data: CheckoutData): Form {
+function initialForm(data: CheckoutData, canPickup: boolean, canShip: boolean): Form {
   const c = data.checkout;
   const a = c?.address;
-  const methods = data.options.methods;
+  const saved = c?.fulfillment;
+  const position = a?.latitude != null && a?.longitude != null ? { lat: a.latitude, lng: a.longitude } : null;
   return {
-    fulfillment: c?.fulfillment ?? (methods.length === 1 ? methods[0].code : null),
+    mode: saved ? (saved === "PICKUP" ? "PICKUP" : "SHIP") : canPickup && !canShip ? "PICKUP" : canShip && !canPickup ? "SHIP" : null,
+    choice: saved && saved !== "PICKUP" ? saved : null,
+    carrierCode: c?.carrierCode ?? "",
     freightService: c?.freightService ?? null,
     pickupName: c?.pickupName || data.quote.contactName,
     recipientName: a?.recipientName || data.quote.contactName,
@@ -53,11 +74,14 @@ function initialForm(data: CheckoutData): Form {
     municipality: a?.municipality ?? "",
     state: a?.state ?? "",
     references: a?.references ?? "",
+    // Un punto ya guardado es uno que el cliente aceptó en el mapa.
+    position,
+    locationSource: position ? "PIN" : null,
     contactEmail: "",
   };
 }
 
-/** Paso 2 del checkout: cómo recibe el pedido. Guarda con `checkout_save_fulfillment`. */
+/** Paso 1 del checkout: recoger o envío. Guarda con `checkout_save_fulfillment`. */
 export function DeliveryStep({
   code,
   data,
@@ -99,12 +123,14 @@ export function DeliveryStep({
 function DeliverySummary({ data, pickup }: { data: CheckoutData; pickup: PickupInfo }) {
   const c = data.checkout!;
   const method = data.options.methods.find((m) => m.code === c.fulfillment);
+  let title = method?.name ?? c.fulfillment;
+  if (c.fulfillment === "DELIVERY") title = "Te lo llevamos";
+  if (c.fulfillment === "FREIGHT_COLLECT") {
+    title = [c.carrierName || "Fletera", c.freightService && freightServiceName[c.freightService]].filter(Boolean).join(" · ");
+  }
   return (
     <div className="mt-4 space-y-1 text-sm">
-      <p className="font-semibold text-foreground">
-        {method?.name ?? c.fulfillment}
-        {c.freightService && ` · ${freightServiceName[c.freightService]}`}
-      </p>
+      <p className="font-semibold text-foreground">{title}</p>
       {c.fulfillment === "PICKUP" ? (
         <>
           <p className="text-muted-foreground">Recoge: {c.pickupName}</p>
@@ -121,8 +147,18 @@ function DeliverySummary({ data, pickup }: { data: CheckoutData; pickup: PickupI
           </>
         )
       )}
-      {c.deliveryFee > 0 && (
-        <p className="text-muted-foreground">Reparto: {money(c.deliveryFee + c.deliveryTax)} con IVA</p>
+      {c.fulfillment === "DELIVERY" && (
+        <p className="text-muted-foreground">
+          {c.deliveryFee > 0 ? `Envío: ${money(c.deliveryFee + c.deliveryTax)} con IVA` : "Envío gratis"}
+          {c.leadDays != null && ` · sale en al menos ${c.leadDays} días`}
+        </p>
+      )}
+      {c.fulfillment === "FREIGHT_COLLECT" && <p className="text-muted-foreground">El flete lo pagas a la fletera al recibir.</p>}
+      {c.fulfillment === "CUSTOMER_LABEL" && (
+        <>
+          {c.packages && <p className="text-muted-foreground">{packagesLine(c.packages)}</p>}
+          <p className="text-muted-foreground">{labelNotice}</p>
+        </>
       )}
     </div>
   );
@@ -140,50 +176,114 @@ function DeliveryForm({
   onSaved: () => void;
 }) {
   const router = useRouter();
-  const [form, setForm] = useState<Form>(() => initialForm(data));
-  const [coverage, setCoverage] = useState<Coverage>("idle");
+  const { methods, sameDayEnabled, sameDayCutoff } = data.options;
+  const pickupMethod = methods.find((m) => m.code === "PICKUP");
+  const canShip = methods.some((m) => shipMethods.includes(m.code));
+  const [form, setForm] = useState<Form>(() => initialForm(data, Boolean(pickupMethod), canShip));
+  const [shipping, setShipping] = useState<Shipping>({ status: "loading" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const { methods, deliveryFeeMode, deliveryFee, deliveryRadiusKm, sameDayEnabled, sameDayCutoff } = data.options;
 
   const update = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
     setError("");
   };
 
-  const isDelivery = form.fulfillment === "DELIVERY";
-  const needsAddress = form.fulfillment === "DELIVERY" || form.fulfillment === "FREIGHT_COLLECT";
-  const streetRequired = isDelivery || form.freightService === "HOME";
+  const isShip = form.mode === "SHIP";
+  const { postalCode, state, municipality, position, locationSource } = form;
+  const addressReady = isShip && /^\d{5}$/.test(postalCode) && state.trim() !== "" && municipality.trim() !== "";
 
-  // Reparto propio: al tener 5 dígitos pregunta si llega a ese CP.
-  const postalCode = form.postalCode;
+  // Con CP, estado y municipio (y el punto, si lo hay) la base dice la zona y las opciones.
   useEffect(() => {
-    if (!isDelivery || !/^\d{5}$/.test(postalCode)) return;
+    if (!addressReady) return;
     const supabase = createClient();
     if (!supabase) return;
-    let active = true;
-    const run = async () => {
-      setCoverage("checking");
-      const { data: result, error: fnError } = await supabase.functions.invoke<{ covers?: string }>(
-        "geocode-postal-code",
-        { body: { postal_code: postalCode, code } },
-      );
-      if (!active) return;
-      const covers = result?.covers;
-      setCoverage(fnError ? "ERROR" : covers === "YES" || covers === "NO" ? covers : "UNKNOWN");
-    };
-    void run();
+    let current = true;
+    const timer = window.setTimeout(async () => {
+      setShipping({ status: "loading" });
+      const ask = () =>
+        supabase.rpc("checkout_shipping_options", {
+          p_code: code,
+          p_postal_code: postalCode,
+          p_state: state.trim(),
+          p_municipality: municipality.trim(),
+          p_latitude: position?.lat ?? null,
+          p_longitude: position?.lng ?? null,
+          p_location_source: position ? locationSource : null,
+        });
+      let result = await ask();
+      let parsed = result.error ? null : parseShippingOptions(result.data);
+      // CP nuevo: primero sus coordenadas, luego otra vez la pregunta.
+      if (parsed?.needsGeocode) {
+        await supabase.functions.invoke("geocode-postal-code", { body: { postal_code: postalCode, code } });
+        if (!current) return;
+        result = await ask();
+        parsed = result.error ? null : parseShippingOptions(result.data);
+      }
+      if (!current) return;
+      if (result.error || !parsed) {
+        setShipping({
+          status: "error",
+          message: result.error ? await errorMessage(result.error) : "No pudimos revisar tu dirección. Intenta de nuevo.",
+        });
+        return;
+      }
+      setShipping({ status: "ready", data: parsed });
+    }, 450);
     return () => {
-      active = false;
+      current = false;
+      window.clearTimeout(timer);
     };
-  }, [isDelivery, postalCode, code]);
+  }, [addressReady, code, postalCode, state, municipality, position, locationSource]);
 
-  const shownCoverage: Coverage = isDelivery && /^\d{5}$/.test(postalCode) ? coverage : "idle";
+  const offered = addressReady && shipping.status === "ready" ? shipping.data.options : [];
+  const choice: ShipFulfillment | null =
+    form.choice && offered.some((o) => o.fulfillment === form.choice)
+      ? form.choice
+      : offered.length === 1
+        ? offered[0].fulfillment
+        : null;
+  const freight = offered.find((o) => o.fulfillment === "FREIGHT_COLLECT");
+  const carriers = freight?.fulfillment === "FREIGHT_COLLECT" ? freight.carriers : [];
+  const carrier = carriers.find((c) => c.code === form.carrierCode) ?? (carriers.length === 1 ? carriers[0] : undefined);
+  const freightService =
+    carrier && form.freightService && carrier.services.includes(form.freightService)
+      ? form.freightService
+      : carrier?.services.length === 1
+        ? carrier.services[0]
+        : null;
+  const streetRequired = choice === "DELIVERY" || (choice === "FREIGHT_COLLECT" && freightService === "HOME");
+
+  const onPlace = useCallback((address: PlaceAddress, point: LatLngLiteral | null) => {
+    setForm((f) => ({
+      ...f,
+      street: address.street || f.street,
+      postalCode: address.postalCode || f.postalCode,
+      municipality: address.municipality || f.municipality,
+      state: address.state || f.state,
+      position: point,
+      locationSource: point ? "PLACES" : null,
+    }));
+    setError("");
+  }, []);
+
+  const onPin = useCallback((point: LatLngLiteral) => {
+    setForm((f) => ({ ...f, position: point, locationSource: "PIN" }));
+  }, []);
+
+  const fulfillment: Fulfillment | null = form.mode === "PICKUP" ? "PICKUP" : choice;
+  const ready =
+    fulfillment === "PICKUP" ||
+    (fulfillment !== null && (fulfillment !== "FREIGHT_COLLECT" || (Boolean(carrier) && freightService !== null)));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!form.fulfillment) {
+    if (!form.mode) {
       setError("Elige cómo quieres recibir tu pedido.");
+      return;
+    }
+    if (!ready || !fulfillment) {
+      setError(addressReady ? "Elige cómo te llega tu pedido." : "Escribe tu dirección completa.");
       return;
     }
     const supabase = createClient();
@@ -194,18 +294,23 @@ function DeliveryForm({
     setSaving(true);
     setError("");
     const blank = (value: string) => (value.trim() ? value.trim() : null);
+    const withPoint = isShip && form.position && form.locationSource;
     const { error: dbError } = await supabase.rpc("checkout_save_fulfillment", {
       p_code: code,
-      p_fulfillment: form.fulfillment,
-      p_freight_service: form.fulfillment === "FREIGHT_COLLECT" ? form.freightService : null,
-      p_pickup_name: form.fulfillment === "PICKUP" ? blank(form.pickupName) : null,
-      p_recipient_name: needsAddress ? blank(form.recipientName) : null,
-      p_recipient_phone: needsAddress ? blank(form.recipientPhone) : null,
-      p_street: needsAddress ? blank(form.street) : null,
-      p_postal_code: needsAddress ? blank(form.postalCode) : null,
-      p_municipality: needsAddress ? blank(form.municipality) : null,
-      p_state: needsAddress ? blank(form.state) : null,
-      p_references: needsAddress ? blank(form.references) : null,
+      p_fulfillment: fulfillment,
+      p_freight_service: fulfillment === "FREIGHT_COLLECT" ? freightService : null,
+      p_carrier_code: fulfillment === "FREIGHT_COLLECT" ? (carrier?.code ?? null) : null,
+      p_pickup_name: fulfillment === "PICKUP" ? blank(form.pickupName) : null,
+      p_recipient_name: isShip ? blank(form.recipientName) : null,
+      p_recipient_phone: isShip ? blank(form.recipientPhone) : null,
+      p_street: isShip ? blank(form.street) : null,
+      p_postal_code: isShip ? blank(form.postalCode) : null,
+      p_municipality: isShip ? blank(form.municipality) : null,
+      p_state: isShip ? blank(form.state) : null,
+      p_references: isShip ? blank(form.references) : null,
+      p_latitude: withPoint ? form.position!.lat : null,
+      p_longitude: withPoint ? form.position!.lng : null,
+      p_location_source: withPoint ? form.locationSource : null,
       p_contact_email: blank(form.contactEmail),
     });
     setSaving(false);
@@ -213,7 +318,7 @@ function DeliveryForm({
       setError(await errorMessage(dbError));
       return;
     }
-    track("begin_checkout", { currency: "MXN", value: data.quote.total, fulfillment: form.fulfillment });
+    track("begin_checkout", { currency: "MXN", value: data.quote.total, fulfillment });
     onSaved();
     router.refresh();
   };
@@ -222,48 +327,29 @@ function DeliveryForm({
     <form onSubmit={submit} className="mt-5 space-y-5" noValidate>
       <fieldset>
         <legend className="sr-only">Forma de entrega</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {methods.map((method) => {
-            const Icon = methodIcon[method.code];
-            const selected = form.fulfillment === method.code;
-            return (
-              <label
-                key={method.code}
-                className={cn(
-                  "flex cursor-pointer flex-col gap-2 rounded-xl border p-4 text-sm transition-colors",
-                  selected ? "border-primary bg-primary/5" : "border-border hover:bg-mist/60",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="fulfillment"
-                  value={method.code}
-                  checked={selected}
-                  onChange={() => update("fulfillment", method.code)}
-                  className="sr-only"
-                />
-                <Icon className="size-5 text-primary" aria-hidden="true" />
-                <span className="font-semibold text-primary">{method.name}</span>
-                {method.description && <span className="text-xs text-muted-foreground">{method.description}</span>}
-              </label>
-            );
-          })}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {pickupMethod && (
+            <ModeCard
+              icon={Store}
+              title={pickupMethod.name}
+              description={pickupMethod.description}
+              selected={form.mode === "PICKUP"}
+              onSelect={() => update("mode", "PICKUP")}
+            />
+          )}
+          {canShip && (
+            <ModeCard
+              icon={Truck}
+              title="Envío"
+              description="Escribe tu dirección y te decimos cómo te llega."
+              selected={form.mode === "SHIP"}
+              onSelect={() => update("mode", "SHIP")}
+            />
+          )}
         </div>
       </fieldset>
 
-      {isDelivery && (
-        <p className="flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/5 px-4 py-3 text-sm text-primary">
-          <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>
-            {deliveryRadiusKm
-              ? `Solo para direcciones a no más de ${deliveryRadiusKm.toLocaleString("es-MX")} km de nuestra sucursal.`
-              : "Solo para direcciones cerca de nuestra sucursal."}{" "}
-            Al escribir tu código postal te decimos si llegamos.
-          </span>
-        </p>
-      )}
-
-      {form.fulfillment === "PICKUP" && (
+      {form.mode === "PICKUP" && (
         <div className="space-y-4">
           <div className="rounded-xl bg-mist/60 p-4 text-sm">
             <p className="flex items-center gap-2 font-semibold text-primary">
@@ -285,30 +371,31 @@ function DeliveryForm({
         </div>
       )}
 
-      {form.fulfillment === "FREIGHT_COLLECT" && (
-        <fieldset className="space-y-2">
-          <legend className="text-xs font-semibold text-primary">¿Dónde lo recibes?</legend>
-          {(["OCURRE", "HOME"] as const).map((service) => (
-            <label key={service} className="flex items-center gap-3 rounded-lg border border-border px-4 py-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-              <input
-                type="radio"
-                name="freight_service"
-                checked={form.freightService === service}
-                onChange={() => update("freightService", service)}
-                className="accent-[var(--color-primary)]"
-              />
-              {freightServiceName[service]}
-            </label>
-          ))}
-          <p className="text-xs text-muted-foreground">
-            Enviamos con Tres Guerras. El flete no se cobra aquí: lo pagas a la fletera al recibir. Si quieres saber cuánto
-            cuesta antes de pagar, pídelo en el siguiente paso.
-          </p>
-        </fieldset>
-      )}
-
-      {needsAddress && (
+      {isShip && (
         <div className="grid gap-4 sm:grid-cols-2">
+          <AddressFinder position={form.position} onPlace={onPlace} onPin={onPin} />
+          <Field label="Calle, número y colonia" hint={streetRequired ? undefined : "Opcional"} className="sm:col-span-2">
+            <input autoComplete="street-address" value={form.street} onChange={(e) => update("street", e.target.value)} className={fieldClass} />
+          </Field>
+          <Field label="Código postal">
+            <input
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={5}
+              value={form.postalCode}
+              onChange={(e) => update("postalCode", e.target.value.replace(/\D/g, "").slice(0, 5))}
+              className={fieldClass}
+            />
+          </Field>
+          <Field label="Municipio o alcaldía">
+            <input autoComplete="address-level2" value={form.municipality} onChange={(e) => update("municipality", e.target.value)} className={fieldClass} />
+          </Field>
+          <Field label="Estado">
+            <input autoComplete="address-level1" value={form.state} onChange={(e) => update("state", e.target.value)} className={fieldClass} />
+          </Field>
+          <Field label="Referencias" hint="Opcional">
+            <input value={form.references} onChange={(e) => update("references", e.target.value)} placeholder="Entre calles, color del portón…" className={fieldClass} />
+          </Field>
           <Field label="¿Quién recibe?">
             <input autoComplete="name" value={form.recipientName} onChange={(e) => update("recipientName", e.target.value)} className={fieldClass} />
           </Field>
@@ -323,39 +410,26 @@ function DeliveryForm({
               className={fieldClass}
             />
           </Field>
-          <Field label="Código postal">
-            <input
-              inputMode="numeric"
-              autoComplete="postal-code"
-              maxLength={5}
-              value={form.postalCode}
-              onChange={(e) => update("postalCode", e.target.value.replace(/\D/g, "").slice(0, 5))}
-              className={fieldClass}
-            />
-          </Field>
-          <Field label="Calle, número y colonia" hint={streetRequired ? undefined : "Opcional"}>
-            <input autoComplete="street-address" value={form.street} onChange={(e) => update("street", e.target.value)} className={fieldClass} />
-          </Field>
-          <Field label="Municipio o alcaldía">
-            <input autoComplete="address-level2" value={form.municipality} onChange={(e) => update("municipality", e.target.value)} className={fieldClass} />
-          </Field>
-          <Field label="Estado">
-            <input autoComplete="address-level1" value={form.state} onChange={(e) => update("state", e.target.value)} className={fieldClass} />
-          </Field>
-          <Field label="Referencias" hint="Opcional" className="sm:col-span-2">
-            <input value={form.references} onChange={(e) => update("references", e.target.value)} placeholder="Entre calles, color del portón, horario para recibir…" className={fieldClass} />
-          </Field>
-          {isDelivery && <CoverageNote coverage={shownCoverage} />}
-          {isDelivery && (
-            <p className="text-xs text-muted-foreground sm:col-span-2">
-              {deliveryFeeMode === "FIXED" ? `Reparto: ${money(deliveryFee)} más IVA.` : "Reparto sin costo."}
-              {sameDayEnabled && sameDayCutoff && ` Si confirmamos tu pago antes de las ${sameDayCutoff}, sale el mismo día.`}
-            </p>
-          )}
         </div>
       )}
 
-      {form.fulfillment && (
+      {isShip && (
+        <ShippingChoices
+          addressReady={addressReady}
+          shipping={shipping}
+          choice={choice}
+          carrierCode={carrier?.code ?? ""}
+          freightService={freightService}
+          sameDay={sameDayEnabled && sameDayCutoff ? sameDayCutoff : ""}
+          onChoice={(value) => update("choice", value)}
+          onCarrier={(carrierCode, service) => {
+            setForm((f) => ({ ...f, choice: "FREIGHT_COLLECT", carrierCode, freightService: service ?? f.freightService }));
+            setError("");
+          }}
+        />
+      )}
+
+      {form.mode && (
         <Field label="Correo para ver tu pedido en tu cuenta" hint="Opcional">
           <input
             type="email"
@@ -373,7 +447,7 @@ function DeliveryForm({
 
       {error && <ErrorNote>{error}</ErrorNote>}
 
-      <button type="submit" disabled={saving || !form.fulfillment || shownCoverage === "NO"} className={actionClass}>
+      <button type="submit" disabled={saving || !ready} className={actionClass}>
         {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
         Continuar al pago
       </button>
@@ -381,24 +455,190 @@ function DeliveryForm({
   );
 }
 
-function CoverageNote({ coverage }: { coverage: Coverage }) {
-  if (coverage === "idle") return null;
-  const text: Record<Exclude<Coverage, "idle">, string> = {
-    checking: "Revisando si nuestro reparto llega a ese código postal…",
-    YES: "Nuestro reparto llega a ese código postal.",
-    NO: "Nuestro reparto no llega a ese código postal. Puedes elegir fletera o recoger en sucursal.",
-    UNKNOWN: "No pudimos ubicar ese código postal. Revisa que esté bien escrito.",
-    ERROR: "No pudimos revisar el código postal. Intenta de nuevo en un momento.",
-  };
+function ModeCard({
+  icon: Icon,
+  title,
+  description,
+  selected,
+  onSelect,
+}: {
+  icon: typeof Store;
+  title: string;
+  description: string;
+  selected: boolean;
+  onSelect: () => void;
+}) {
   return (
-    <p
-      role="status"
+    <label
       className={cn(
-        "rounded-lg px-3 py-2 text-xs sm:col-span-2",
-        coverage === "YES" ? "bg-primary/10 text-primary" : coverage === "checking" ? "bg-mist text-muted-foreground" : "bg-soft-orange text-accent-ink",
+        "flex cursor-pointer flex-col gap-2 rounded-xl border p-4 text-sm transition-colors",
+        selected ? "border-primary bg-primary/5" : "border-border hover:bg-mist/60",
       )}
     >
-      {text[coverage]}
-    </p>
+      <input type="radio" name="mode" checked={selected} onChange={onSelect} className="sr-only" />
+      <Icon className="size-5 text-primary" aria-hidden="true" />
+      <span className="font-semibold text-primary">{title}</span>
+      {description && <span className="text-xs text-muted-foreground">{description}</span>}
+    </label>
+  );
+}
+
+const zoneText = (data: ShippingOptions) => {
+  if (data.zone === "LOCAL") {
+    return data.distanceKm != null
+      ? `Tu dirección está a ${data.distanceKm.toLocaleString("es-MX")} km de nuestra sucursal.`
+      : "Tu dirección está cerca de nuestra sucursal.";
+  }
+  if (data.zone === "METRO") return "Tu dirección está en el área metropolitana.";
+  return "Tu dirección está fuera del área metropolitana: te lo mandamos por fletera o con tu guía.";
+};
+
+function ShippingChoices({
+  addressReady,
+  shipping,
+  choice,
+  carrierCode,
+  freightService,
+  sameDay,
+  onChoice,
+  onCarrier,
+}: {
+  addressReady: boolean;
+  shipping: Shipping;
+  choice: ShipFulfillment | null;
+  carrierCode: string;
+  freightService: FreightService | null;
+  sameDay: string;
+  onChoice: (value: ShipFulfillment) => void;
+  onCarrier: (carrierCode: string, service?: FreightService) => void;
+}) {
+  if (!addressReady) {
+    return (
+      <p className="rounded-lg bg-mist px-3 py-2 text-xs text-muted-foreground">
+        Con tu código postal, municipio y estado te decimos cómo te llega.
+      </p>
+    );
+  }
+  if (shipping.status === "loading") {
+    return (
+      <p role="status" className="flex items-center gap-2 rounded-lg bg-mist px-3 py-2 text-xs text-muted-foreground">
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+        Revisando cómo te llega…
+      </p>
+    );
+  }
+  if (shipping.status === "error") {
+    return <ErrorNote>{shipping.message}</ErrorNote>;
+  }
+  const { data } = shipping;
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-xs font-semibold text-primary">¿Cómo te llega?</legend>
+      <p role="status" className="text-xs text-muted-foreground">
+        {zoneText(data)}
+      </p>
+      {data.options.length === 0 && (
+        <ErrorNote>No tenemos un envío para esa dirección. Elige recoger en sucursal o escríbenos por WhatsApp.</ErrorNote>
+      )}
+      {data.options.map((option) => {
+        if (option.fulfillment === "DELIVERY") {
+          return (
+            <OptionCard
+              key="DELIVERY"
+              icon={Truck}
+              name="shipping"
+              title="Te lo llevamos"
+              selected={choice === "DELIVERY"}
+              onSelect={() => onChoice("DELIVERY")}
+              detail={
+                <>
+                  {option.fee > 0 ? `${money(option.feeWithTax)} con IVA` : "Envío gratis"}
+                  {option.leadDays != null && ` · sale en al menos ${option.leadDays} días`}
+                  {option.leadDays == null && sameDay && ` · si confirmamos tu pago antes de las ${sameDay}, sale el mismo día`}
+                </>
+              }
+            />
+          );
+        }
+        if (option.fulfillment === "FREIGHT_COLLECT") {
+          return option.carriers.map((carrier) => {
+            const selected = choice === "FREIGHT_COLLECT" && carrierCode === carrier.code;
+            return (
+              <OptionCard
+                key={carrier.code}
+                icon={PackageCheck}
+                name="shipping"
+                title={carrier.name}
+                selected={selected}
+                onSelect={() => onCarrier(carrier.code)}
+                detail="Fletera. El flete no se cobra aquí: lo pagas a la fletera al recibir. Si quieres saber cuánto cuesta, pídelo en el siguiente paso."
+              >
+                {selected && (
+                  <div className="mt-3 space-y-2">
+                    {carrier.services.map((service) => (
+                      <label key={service} className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-sm has-checked:border-primary">
+                        <input
+                          type="radio"
+                          name={`servicio-${carrier.code}`}
+                          checked={freightService === service}
+                          onChange={() => onCarrier(carrier.code, service)}
+                          className="accent-(--color-primary)"
+                        />
+                        {freightServiceName[service]}
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </OptionCard>
+            );
+          });
+        }
+        return (
+          <OptionCard
+            key="CUSTOMER_LABEL"
+            icon={Tag}
+            name="shipping"
+            title="Yo mando mi guía"
+            selected={choice === "CUSTOMER_LABEL"}
+            onSelect={() => onChoice("CUSTOMER_LABEL")}
+            detail={option.packages ? `Tu pedido: ${packagesLine(option.packages)}` : "Usa la paquetería que prefieras."}
+          >
+            {choice === "CUSTOMER_LABEL" && <p className="mt-2 text-xs text-accent-ink">{labelNotice}</p>}
+          </OptionCard>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+function OptionCard({
+  icon: Icon,
+  name,
+  title,
+  detail,
+  selected,
+  onSelect,
+  children,
+}: {
+  icon: typeof Store;
+  name: string;
+  title: string;
+  detail: ReactNode;
+  selected: boolean;
+  onSelect: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={cn("rounded-xl border p-4 text-sm transition-colors", selected ? "border-primary bg-primary/5" : "border-border hover:bg-mist/60")}>
+      <label className="flex cursor-pointer items-start gap-3">
+        <input type="radio" name={name} checked={selected} onChange={onSelect} className="mt-1 accent-(--color-primary)" />
+        <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+        <span>
+          <span className="block font-semibold text-primary">{title}</span>
+          <span className="block text-xs text-muted-foreground">{detail}</span>
+        </span>
+      </label>
+      {children}
+    </div>
   );
 }

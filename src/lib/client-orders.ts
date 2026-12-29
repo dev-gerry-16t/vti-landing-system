@@ -1,6 +1,6 @@
 /** Mis pedidos (spec 020): forma de `my_orders` y `my_order`. Puro, sin Supabase. */
 
-import { parseAddress, type CheckoutAddress, type FreightService } from "@/lib/checkout";
+import { parseAddress, type CheckoutAddress, type DeliveryZone, type FreightService } from "@/lib/checkout";
 
 export type OrderStatus = "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 
@@ -42,6 +42,11 @@ export type ClientOrderDetail = ClientOrder & {
   shipments: OrderShipment[];
   history: { status: string; statusName: string; changedAt: string }[];
   canConfirmReceived: boolean;
+  deliveryZone: DeliveryZone | null;
+  /** Fletera elegida en el checkout (spec 048 de la base). */
+  carrierName: string;
+  /** «Yo mando mi guía» en preparación: el cliente puede subir o cambiar su guía. */
+  canUploadLabel: boolean;
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -118,6 +123,9 @@ export function parseOrderDetail(raw: unknown): ClientOrderDetail | null {
       changedAt: text(h.changed_at),
     })),
     canConfirmReceived: r.can_confirm_received === true,
+    deliveryZone: r.delivery_zone === "LOCAL" || r.delivery_zone === "METRO" || r.delivery_zone === "NATIONAL" ? r.delivery_zone : null,
+    carrierName: text(r.carrier_name),
+    canUploadLabel: r.can_upload_label === true,
   };
 }
 

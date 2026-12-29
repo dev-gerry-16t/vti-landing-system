@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { SkuThumb } from "@/components/catalog/SkuThumb";
-import { LabelButton, ReceivedButton } from "@/components/client/OrderActions";
+import { CustomerLabelForm, LabelButton, ReceivedButton } from "@/components/client/OrderActions";
 import { OrderStatusBadge } from "@/components/client/OrderStatusBadge";
 import { money } from "@/lib/catalog";
 import { addressLine, freightServiceName, longDate, longDateTime } from "@/lib/checkout";
@@ -18,6 +18,7 @@ export async function OrderDetail({ order, heading = "h1" }: { order: ClientOrde
   const images = await skuImages(order.items.map((item) => item.sku));
   const Heading = heading;
   const isFreight = order.fulfillment === "FREIGHT_COLLECT";
+  const isCustomerLabel = order.fulfillment === "CUSTOMER_LABEL";
 
   return (
     <div className="space-y-5">
@@ -39,7 +40,7 @@ export async function OrderDetail({ order, heading = "h1" }: { order: ClientOrde
             <h2 className="font-display text-sm font-semibold text-primary">Entrega</h2>
             <div className="mt-3 space-y-1 text-sm">
               <p className="font-semibold text-foreground">
-                {order.fulfillmentName}
+                {isFreight && order.carrierName ? order.carrierName : order.fulfillmentName}
                 {order.freightService && ` · ${freightServiceName[order.freightService]}`}
               </p>
               {order.fulfillment === "PICKUP" ? (
@@ -87,6 +88,12 @@ export async function OrderDetail({ order, heading = "h1" }: { order: ClientOrde
                   </li>
                 ))}
               </ul>
+            )}
+            {order.canUploadLabel && (
+              <CustomerLabelForm folio={order.folio} replacing={order.shipments.some((s) => s.hasLabel)} />
+            )}
+            {isCustomerLabel && !order.canUploadLabel && order.shipments.length === 0 && (
+              <p className="mt-4 text-xs text-muted-foreground">Tu pedido ya no admite cambiar la guía.</p>
             )}
             {isFreight && order.shipments.length === 0 && (
               <p className="mt-4 text-xs text-muted-foreground">

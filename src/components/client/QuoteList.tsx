@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, FileText, Package, Wallet } from "lucide-react";
+import { ArrowUpRight, FileText, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import { actionClass, EstadoBadge, outlineClass } from "@/components/client/ClientChrome";
@@ -113,12 +113,6 @@ function QuoteRow({ quote }: { quote: ClientQuote }) {
       </div>
       <p className="text-sm font-semibold text-primary">{money(quote.total)}</p>
       <div className="flex flex-wrap items-start gap-2 lg:w-[400px] lg:justify-end">
-        {quote.estado === "PAGADA" && quote.orderFolio && (
-          <Link href={`/cliente/pedidos/${encodeURIComponent(quote.orderFolio)}`} className={actionClass}>
-            <Package className="size-4" aria-hidden="true" />
-            Ver pedido
-          </Link>
-        )}
         {payable && (
           <Link href={`/checkout/${quote.publicCode}`} className={actionClass}>
             <Wallet className="size-4" aria-hidden="true" />

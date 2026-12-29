@@ -5,8 +5,12 @@ import { Download, FileClock, FileText, FileX, UserRound, Wallet } from "lucide-
 
 import { Isotipo } from "@/components/brand/Isotipo";
 import { AutoRefresh } from "@/components/quote/AutoRefresh";
+import { OrderDetail } from "@/components/client/OrderDetail";
+import { RequoteButton } from "@/components/client/RequoteButton";
 import { Notice, primaryClass, WhatsAppButton } from "@/components/quote/Notice";
 import { site } from "@/config/site";
+import { loadCheckout } from "@/lib/checkout-data";
+import { loadOrder, loadQuotes } from "@/lib/client-data";
 import { loadPublicQuote } from "@/lib/public-quote";
 
 export const metadata: Metadata = {
@@ -56,6 +60,12 @@ async function QuoteView({ params }: PageProps) {
         Revise que el enlace esté completo.
       </Notice>
     );
+  }
+
+  // Pagada (spec 022): ya no se paga ni se baja el PDF; se muestra el pedido a quien tenga la sesión.
+  const checkout = await loadCheckout(codigo).catch(() => null);
+  if (checkout?.state === "PAID") {
+    return <PaidQuote code={codigo} folio={quote.folio} orderFolio={checkout.orderFolio} />;
   }
 
   if (quote.estado === "VENCIDA") {
@@ -178,5 +188,53 @@ function AccountBox() {
         Entrar a mi cuenta
       </Link>
     </section>
+  );
+}
+
+/**
+ * Cotización pagada (spec 022). El pedido solo se muestra con la sesión de la cuenta que lo puede ver
+ * (`my_order`, spec 044); el PDF ya no se ofrece porque puede limpiarse después.
+ */
+async function PaidQuote({ code, folio, orderFolio }: { code: string; folio: string; orderFolio: string }) {
+  const [order, quotes] = await Promise.all([
+    orderFolio ? loadOrder(orderFolio) : Promise.resolve(null),
+    loadQuotes(),
+  ]);
+  const own = quotes?.find((q) => q.publicCode === code);
+  const signIn = `/cliente/entrar?next=${encodeURIComponent(`/cotizaciones/${code}`)}`;
+
+  return (
+    <>
+      <section className="flex flex-col gap-5 rounded-2xl border border-border bg-background p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <p className="font-display text-xs font-semibold uppercase tracking-widest text-accent-ink">Cotización pagada</p>
+          <h1 className="mt-1 font-display text-3xl font-bold text-primary">{folio}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {orderFolio ? `Su pago está confirmado: es el pedido ${orderFolio}.` : "Su pago está confirmado."}
+          </p>
+        </div>
+        {own && <RequoteButton quoteId={own.id} folio={folio} />}
+      </section>
+
+      {order ? (
+        <OrderDetail order={order} heading="h2" />
+      ) : (
+        <section className="flex flex-col items-start gap-4 rounded-2xl border border-primary/20 bg-background p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-primary">Vea su pedido en su cuenta</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Entre con el correo que usó al pagar para ver la entrega, el envío y la guía.
+            </p>
+          </div>
+          <Link
+            href={signIn}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-white px-6 font-display text-sm font-semibold text-primary transition-colors hover:bg-mist"
+          >
+            <UserRound className="size-4" aria-hidden="true" />
+            Entrar a mi cuenta
+          </Link>
+        </section>
+      )}
+    </>
   );
 }

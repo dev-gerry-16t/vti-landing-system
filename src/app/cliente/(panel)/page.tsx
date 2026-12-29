@@ -114,11 +114,6 @@ async function Overview() {
                     Pagar
                   </Link>
                 )}
-                {last.estado === "PAGADA" && last.orderFolio && (
-                  <Link href={`/cliente/pedidos/${encodeURIComponent(last.orderFolio)}`} className={outlineClass}>
-                    Ver pedido
-                  </Link>
-                )}
                 <RequoteButton quoteId={last.id} folio={last.folio} />
               </div>
             </div>

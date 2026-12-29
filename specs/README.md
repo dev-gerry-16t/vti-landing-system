@@ -28,3 +28,5 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [016-hero-lista-precios.md](016-hero-lista-precios.md) | La esfera del hero se convierte cada ciclo en una tarjeta «Precios de hoy» con 3 productos de menudeo y 2 de mayoreo | implementado en TEST |
 | [017-analitica-listas.md](017-analitica-listas.md) | GA4: `view_item_list` y `select_item` para catálogo, buscadores, «Precios de hoy» del hero y carrusel de mayoreo | implementado en TEST |
 | [018-formulario-contacto-gracias.md](018-formulario-contacto-gracias.md) | El formulario de contacto guarda la solicitud y lleva a `/gracias` con productos de su interés; ya no abre WhatsApp solo | implementado |
+| [019-checkout.md](019-checkout.md) | `/checkout/{código}`: entrega, datos para transferir y comprobante; cambia según el estado (en revisión, rechazado, vencido, pagado). Depende de la base 004, 043 y 044 | implementado en TEST |
+| [020-mis-pedidos.md](020-mis-pedidos.md) | Mis pedidos del panel: lista, detalle con envío y guía, y «Ya lo recibí». Depende de la base 044 | implementado en TEST |

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
-import { Download, FileClock, FileText, FileX, UserRound } from "lucide-react";
+import { Suspense } from "react";
+import { Download, FileClock, FileText, FileX, UserRound, Wallet } from "lucide-react";
 
 import { Isotipo } from "@/components/brand/Isotipo";
-import { WhatsAppIcon } from "@/components/landing/primitives";
 import { AutoRefresh } from "@/components/quote/AutoRefresh";
-import { buildWhatsAppUrl, site } from "@/config/site";
+import { Notice, primaryClass, WhatsAppButton } from "@/components/quote/Notice";
+import { site } from "@/config/site";
 import { loadPublicQuote } from "@/lib/public-quote";
 
 export const metadata: Metadata = {
@@ -15,9 +15,6 @@ export const metadata: Metadata = {
 };
 
 type PageProps = { params: Promise<{ codigo: string }> };
-
-const primaryClass =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 font-display text-sm font-semibold text-primary-deep transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** Cotización pública (spec 005). Reemplaza a /c/{código} del backoffice. */
 export default function CotizacionPage({ params }: PageProps) {
@@ -63,7 +60,16 @@ async function QuoteView({ params }: PageProps) {
 
   if (quote.estado === "VENCIDA") {
     return (
-      <Notice icon={<FileClock className="size-7" />} title={`La cotización ${quote.folio} venció`} whatsapp>
+      <Notice
+        icon={<FileClock className="size-7" />}
+        title={`La cotización ${quote.folio} venció`}
+        whatsapp
+        action={
+          <Link href={`/checkout/${codigo}`} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            Ya transferí antes de esa fecha: subir mi comprobante
+          </Link>
+        }
+      >
         Estuvo vigente hasta el {quote.validUntil}. Escríbanos o vuelva a cotizar desde el catálogo con los precios de hoy.
       </Notice>
     );
@@ -105,13 +111,22 @@ async function QuoteView({ params }: PageProps) {
           <p className="font-display text-xs font-semibold uppercase tracking-widest text-accent-ink">Cotización</p>
           <h1 className="mt-1 font-display text-3xl font-bold text-primary">{quote.folio}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Válida hasta el {quote.validUntil}. Precios con IVA. No aparta producto: el pedido se confirma con un asesor.
+            Válida hasta el {quote.validUntil}. Precios con IVA. Pague por transferencia y suba su comprobante: el pedido se confirma al revisarlo.
           </p>
         </div>
-        <a href={`${pdfUrl}?descargar=1`} className={primaryClass}>
-          <Download className="size-4" aria-hidden="true" />
-          Descargar PDF
-        </a>
+        <div className="flex flex-col gap-3 sm:items-end">
+          <Link href={`/checkout/${codigo}`} className={primaryClass}>
+            <Wallet className="size-4" aria-hidden="true" />
+            Pagar mi pedido
+          </Link>
+          <a
+            href={`${pdfUrl}?descargar=1`}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-white px-6 font-display text-sm font-semibold text-primary transition-colors hover:bg-mist"
+          >
+            <Download className="size-4" aria-hidden="true" />
+            Descargar PDF
+          </a>
+        </div>
       </section>
 
       <iframe
@@ -135,10 +150,10 @@ async function QuoteView({ params }: PageProps) {
           <div>
             <h2 className="font-display text-lg font-semibold text-primary">¿Listo para pedir o tiene dudas?</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Escríbanos con su folio y un asesor confirma existencia, envío y pago.
+              Escríbanos con su folio y un asesor le ayuda con existencia, envío y pago.
             </p>
           </div>
-          <WhatsAppButton folio={quote.folio} />
+          <WhatsAppButton message={`Hola ${site.name}, tengo una duda sobre mi cotización ${quote.folio}.`} />
         </section>
       </div>
     </>
@@ -162,42 +177,6 @@ function AccountBox() {
         <UserRound className="size-4" aria-hidden="true" />
         Entrar a mi cuenta
       </Link>
-    </section>
-  );
-}
-
-function WhatsAppButton({ folio }: { folio?: string }) {
-  const message = folio ? `Hola ${site.name}, tengo una duda sobre mi cotización ${folio}.` : undefined;
-  return (
-    <a
-      href={buildWhatsAppUrl(message)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 font-display text-sm font-semibold text-white transition-opacity hover:opacity-90"
-    >
-      <WhatsAppIcon className="size-5" />
-      Escribir por WhatsApp · {site.whatsappDisplay}
-    </a>
-  );
-}
-
-function Notice({
-  icon,
-  title,
-  children,
-  whatsapp = false,
-}: {
-  icon: ReactNode;
-  title: string;
-  children: ReactNode;
-  whatsapp?: boolean;
-}) {
-  return (
-    <section className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-background px-6 py-12 text-center">
-      <span className="text-primary">{icon}</span>
-      <h1 className="font-display text-2xl font-bold text-primary">{title}</h1>
-      <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{children}</p>
-      {whatsapp && <WhatsAppButton />}
     </section>
   );
 }

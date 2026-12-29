@@ -2,7 +2,7 @@
 // El responsable, el correo y el domicilio salen de `site` para que cambien en un solo lugar.
 import { site } from "@/config/site";
 
-export const privacyUpdated = "27 de diciembre de 2026";
+export const privacyUpdated = "29 de diciembre de 2026";
 
 export type PrivacyBlock = { p: string } | { list: string[] };
 export type PrivacySection = { id: string; title: string; blocks: PrivacyBlock[] };
@@ -34,6 +34,7 @@ export const privacySections: PrivacySection[] = [
           "Tu cuenta de cliente en el sitio: correo electrónico y, si entras con Google, el nombre y la foto de perfil que Google comparte con nosotros. Cuando cotizas con tu cuenta, guardamos en ella tu nombre, WhatsApp, empresa y ciudad para no volver a pedírtelos. No usamos contraseñas: entras con Google o con un código que te enviamos por correo.",
           "WhatsApp, teléfono, correo electrónico, redes sociales o visita a sucursal: nombre, teléfono, correo electrónico y los datos de tu pedido.",
           "Cotizaciones, pedidos y envíos: nombre o razón social, teléfono, correo electrónico, domicilio de entrega y datos de la persona que recibe.",
+          "Pago de tu pedido en el sitio: el comprobante de tu transferencia (foto o PDF), el monto y la fecha que nos indiques. El comprobante puede mostrar tu nombre, tu banco y parte de tu número de cuenta; solo lo usamos para confirmar tu pago.",
           "Facturación: nombre o razón social, RFC, régimen fiscal, código postal del domicilio fiscal, uso del CFDI y correo electrónico.",
         ],
       },
@@ -52,6 +53,7 @@ export const privacySections: PrivacySection[] = [
           "Atender tus preguntas y solicitudes de información.",
           "Elaborar y enviarte cotizaciones.",
           "Procesar, preparar y entregar tus pedidos, por paquetería o en sucursal.",
+          "Confirmar tus pagos y mostrarte tus pedidos, su envío y su guía en tu cuenta.",
           "Darte seguimiento por WhatsApp, teléfono o correo electrónico sobre tu solicitud, cotización o pedido.",
           "Emitir tus facturas y cumplir nuestras obligaciones fiscales y legales.",
           "Atender aclaraciones, devoluciones y el programa de envase a cambio.",

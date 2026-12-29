@@ -33,7 +33,7 @@ export type ClientOrderDetail = ClientOrder & {
   tax: number;
   shippingCost: number;
   shippingTax: number;
-  items: { product: string; presentation: string; quantity: number; unitPrice: number; lineTotal: number }[];
+  items: { sku: string; product: string; presentation: string; quantity: number; unitPrice: number; lineTotal: number }[];
   payment: { paidAt: string; amount: number; method: string } | null;
   fulfillment: string;
   pickupName: string;
@@ -89,6 +89,7 @@ export function parseOrderDetail(raw: unknown): ClientOrderDetail | null {
     shippingCost: number(r.shipping_cost),
     shippingTax: number(r.shipping_tax),
     items: list(r.items).map((i) => ({
+      sku: text(i.sku),
       product: text(i.product),
       presentation: text(i.presentation),
       quantity: number(i.quantity),

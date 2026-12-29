@@ -14,6 +14,7 @@ export type Fulfillment = "PICKUP" | "DELIVERY" | "FREIGHT_COLLECT";
 export type FreightService = "OCURRE" | "HOME";
 
 export type CheckoutItem = {
+  sku: string;
   product: string;
   presentation: string;
   quantity: number;
@@ -140,6 +141,7 @@ export function parseCheckout(raw: unknown): CheckoutView {
       tax: number(q.tax),
       total: number(q.total),
       items: list(q.items).map((i) => ({
+        sku: text(i.sku),
         product: text(i.product),
         presentation: text(i.presentation),
         quantity: number(i.quantity),

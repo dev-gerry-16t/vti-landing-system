@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { BadgeCheck, FileX, PackageX } from "lucide-react";
 
 import { Isotipo } from "@/components/brand/Isotipo";
+import { SkuThumb } from "@/components/catalog/SkuThumb";
 import { CheckoutFlow } from "@/components/checkout/CheckoutFlow";
 import { Notice, primaryClass } from "@/components/quote/Notice";
 import { site } from "@/config/site";
@@ -11,6 +12,7 @@ import { money } from "@/lib/catalog";
 import { longDate } from "@/lib/checkout";
 import { loadCheckout } from "@/lib/checkout-data";
 import { formatSpan } from "@/lib/hours";
+import { skuImages } from "@/lib/sku-images";
 
 export const metadata: Metadata = {
   title: "Pagar mi pedido | VALMARTI · Soluciones Químicas",
@@ -93,6 +95,7 @@ async function CheckoutView({ params }: PageProps) {
   }
 
   const { quote } = view;
+  const images = await skuImages(quote.items.map((item) => item.sku));
   return (
     <>
       <header>
@@ -118,8 +121,9 @@ async function CheckoutView({ params }: PageProps) {
           <h2 className="font-display text-sm font-semibold text-primary">Tu pedido</h2>
           <ul className="mt-4 divide-y divide-border">
             {quote.items.map((item, index) => (
-              <li key={index} className="flex justify-between gap-4 py-3 text-sm">
-                <div>
+              <li key={index} className="flex items-center gap-3 py-3 text-sm">
+                <SkuThumb src={images[item.sku]} />
+                <div className="min-w-0 flex-1">
                   <p className="font-medium text-foreground">{item.product}</p>
                   <p className="text-xs text-muted-foreground">
                     {item.presentation} · {item.quantity} × {money(item.unitPrice)}

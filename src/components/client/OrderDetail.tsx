@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
+import { SkuThumb } from "@/components/catalog/SkuThumb";
 import { LabelButton, ReceivedButton } from "@/components/client/OrderActions";
 import { OrderStatusBadge } from "@/components/client/OrderStatusBadge";
 import { money } from "@/lib/catalog";
 import { addressLine, freightServiceName, longDate, longDateTime } from "@/lib/checkout";
 import { shipmentStatusName, type ClientOrderDetail } from "@/lib/client-orders";
+import { skuImages } from "@/lib/sku-images";
 
 const card = "rounded-xl border border-border bg-background p-6";
 
@@ -12,7 +14,8 @@ const card = "rounded-xl border border-border bg-background p-6";
  * Detalle de un pedido (spec 020): entrega, envíos, productos, pago e historial. Lo usan Mis pedidos y la
  * cotización pagada (spec 022). `heading` es h2 cuando la página ya tiene su propio h1.
  */
-export function OrderDetail({ order, heading = "h1" }: { order: ClientOrderDetail; heading?: "h1" | "h2" }) {
+export async function OrderDetail({ order, heading = "h1" }: { order: ClientOrderDetail; heading?: "h1" | "h2" }) {
+  const images = await skuImages(order.items.map((item) => item.sku));
   const Heading = heading;
   const isFreight = order.fulfillment === "FREIGHT_COLLECT";
 
@@ -96,8 +99,9 @@ export function OrderDetail({ order, heading = "h1" }: { order: ClientOrderDetai
             <h2 className="font-display text-sm font-semibold text-primary">Productos</h2>
             <ul className="mt-3 divide-y divide-border">
               {order.items.map((item, index) => (
-                <li key={index} className="flex justify-between gap-4 py-3 text-sm">
-                  <div>
+                <li key={index} className="flex items-center gap-3 py-3 text-sm">
+                  <SkuThumb src={images[item.sku]} />
+                  <div className="min-w-0 flex-1">
                     <p className="font-medium text-foreground">{item.product}</p>
                     <p className="text-xs text-muted-foreground">
                       {item.presentation} · {item.quantity} × {money(item.unitPrice)}

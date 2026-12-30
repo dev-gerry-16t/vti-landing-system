@@ -1,6 +1,6 @@
 # Spec 008 — El catálogo se actualiza al guardar en el backoffice
 
-Estado: implementado en TEST (ruta); el aviso desde la base es el spec 052 de vti-database-system
+Estado: implementado (TEST y producción); el aviso desde la base es el spec 052 de vti-database-system
 Depende de: la caché del catálogo (spec 006). Necesita un spec de base en `vti-database-system/specs`.
 
 Cuando el backoffice cambia un precio, publica o despublica un SKU, o edita la guía de un producto, la landing borra la caché del catálogo. El cambio se ve en la siguiente visita, sin esperar los 5 minutos.
@@ -34,5 +34,5 @@ Desde el spec 006 el catálogo se guarda 5 minutos en el servidor. Un precio nue
 - Pruebas en `src/test/revalidate.test.ts`; probado con `next start`: 401, 401, 200 y 405.
 - Probado de punta a punta en TEST el 29 dic 2026: un precio guardado en el backoffice llegó como aviso (200) y se vio al recargar el catálogo.
 - Perfil `catalogo` subido a 1 hora (`revalidate: 3600`, `expire: 86400`), como decidió el dueño. `stale: 300` es lo que el navegador reusa sin preguntar.
-- Falta producción: spec 052 en la base de prod, secretos de Vault de prod (URL de www, sin bypass) y `REVALIDATE_SECRET` en el ambiente Production de Vercel, antes del merge a main.
+- En producción el 29 dic 2026: spec 052 en la base de prod, Vault con la URL de www (sin bypass), `REVALIDATE_SECRET` en Vercel Production y la ruta desde el merge #24. Un precio guardado en el backoffice de prod llegó como aviso (200).
 

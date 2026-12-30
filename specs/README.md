@@ -17,7 +17,7 @@ Los cambios de base de datos viven en `vti-database-system/specs`. Aquí solo se
 | [005-cotizacion-publica.md](005-cotizacion-publica.md) | La cotización pública pasa del backoffice (`/c/`) a la landing (`/cotizaciones/{código}`) | implementado |
 | [006-cache-catalogo.md](006-cache-catalogo.md) | El catálogo se guarda 5 minutos en el servidor; el carrito sigue leyendo el precio al momento | implementado |
 | [007-agregar-desde-catalogo.md](007-agregar-desde-catalogo.md) | La tarjeta y el renglón de la lista agregan al carrito en lugar de «Cotizar» | implementado |
-| [008-aviso-cambio-catalogo.md](008-aviso-cambio-catalogo.md) | Pendiente importante: borrar la caché del catálogo cuando el backoffice guarda un cambio | implementado en TEST |
+| [008-aviso-cambio-catalogo.md](008-aviso-cambio-catalogo.md) | Borrar la caché del catálogo cuando cambia algo en la base (ruta `/api/revalidar`, caché de 1 hora). Depende del spec 052 de la base | implementado |
 | [009-boton-mayoreo.md](009-boton-mayoreo.md) | Tarjeta «Mayoreo» junto a las líneas, que borra los filtros y muestra todo el mayoreo; se quita «Tipo de venta» | implementado |
 | [010-carrusel-mayoreo.md](010-carrusel-mayoreo.md) | Carrusel de SKU de mayoreo en la sección «Mayoreo» de la portada | implementado |
 | [011-busqueda-fuera-del-filtro.md](011-busqueda-fuera-del-filtro.md) | Con 0 resultados por un filtro, dice en qué categorías sí está lo que se busca; el contador dice dónde se busca | implementado |

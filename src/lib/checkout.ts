@@ -24,6 +24,15 @@ export type CheckoutItem = {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** Partida de la cotización; con ella se guardan los envases a cambio (spec 053 de la base). */
+  quoteItemId: string;
+  /** El cliente puede entregar el envase vacío y se le descuenta `containerPrice` antes de IVA. */
+  containerExchange: boolean;
+  containerName: string;
+  containerPrice: number;
+  /** Tasa de IVA de la partida (0.16), para calcular el descuento con IVA. */
+  taxRate: number;
+  containersReturned: number;
 };
 
 export type CheckoutAddress = {
@@ -86,6 +95,11 @@ export type CheckoutData = {
     address: CheckoutAddress | null;
     deliveryFee: number;
     deliveryTax: number;
+    /** La entrega permite el envase a cambio: recoger en sucursal o reparto propio. */
+    containerReturnsAllowed: boolean;
+    /** Descuento por envases a cambio, antes de IVA, y su IVA. */
+    containerCredit: number;
+    containerCreditTax: number;
     amountDue: number;
     freightQuoteRequestedAt: string;
     freightQuotes: FreightQuote[];
@@ -187,6 +201,12 @@ export function parseCheckout(raw: unknown): CheckoutView {
         quantity: number(i.quantity),
         unitPrice: number(i.unit_price),
         lineTotal: Math.round((number(i.line_subtotal) + number(i.line_tax)) * 100) / 100,
+        quoteItemId: text(i.quote_item_id),
+        containerExchange: i.container_exchange === true && number(i.container_price) > 0,
+        containerName: text(i.container_name),
+        containerPrice: number(i.container_price),
+        taxRate: number(i.line_subtotal) > 0 ? Math.round((number(i.line_tax) / number(i.line_subtotal)) * 10000) / 10000 : 0,
+        containersReturned: number(i.containers_returned),
       })),
     },
     account: {
@@ -221,6 +241,9 @@ export function parseCheckout(raw: unknown): CheckoutView {
             address: parseAddress(c.address),
             deliveryFee: number(c.delivery_fee),
             deliveryTax: number(c.delivery_tax),
+            containerReturnsAllowed: c.container_returns_allowed === true,
+            containerCredit: number(c.container_credit),
+            containerCreditTax: number(c.container_credit_tax),
             amountDue: number(c.amount_due),
             freightQuoteRequestedAt: text(c.freight_quote_requested_at),
             freightQuotes: list(c.freight_quotes).flatMap((f) => {
@@ -330,4 +353,39 @@ export function longDate(value: string): string {
     year: "numeric",
     timeZone: "America/Mexico_City",
   }).format(date);
+}
+
+/** Envases a cambio que el cliente marcó, por partida (`quoteItemId` → piezas). */
+export type ContainerCounts = Record<string, number>;
+
+/** Lo que manda `checkout_save_container_returns`: solo partidas a cambio, piezas enteras de 1 a la cantidad. */
+export function containerReturnsPayload(items: CheckoutItem[], counts: ContainerCounts) {
+  return items.flatMap((item) => {
+    if (!item.containerExchange) return [];
+    const n = Math.min(Math.max(Math.trunc(counts[item.quoteItemId] ?? 0), 0), item.quantity);
+    return n > 0 ? [{ quote_item_id: item.quoteItemId, quantity: n }] : [];
+  });
+}
+
+/** Descuento que verá el cliente antes de guardar: envases antes de IVA y con IVA, como lo calcula la base. */
+export function containerCreditPreview(items: CheckoutItem[], counts: ContainerCounts) {
+  let credit = 0;
+  let withTax = 0;
+  let pieces = 0;
+  for (const { quote_item_id, quantity } of containerReturnsPayload(items, counts)) {
+    const item = items.find((i) => i.quoteItemId === quote_item_id)!;
+    credit += quantity * item.containerPrice;
+    withTax += quantity * item.containerPrice * (1 + item.taxRate);
+    pieces += quantity;
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return { credit: round(credit), withTax: round(withTax), pieces };
+}
+
+/** «2 tambos», «1 olla», «3 envases». */
+export function containerWord(name: string, n: number): string {
+  const lower = name.toLowerCase();
+  const base = lower.startsWith("tambo") ? "tambo" : lower.startsWith("olla") ? "olla" : lower.includes("cubeta") ? "cubeta" : lower.startsWith("porr") ? "porrón" : "envase";
+  const plural = base === "porrón" ? "porrones" : `${base}s`;
+  return `${n} ${n === 1 ? base : plural}`;
 }

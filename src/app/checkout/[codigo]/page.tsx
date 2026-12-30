@@ -9,7 +9,7 @@ import { CheckoutFlow } from "@/components/checkout/CheckoutFlow";
 import { Notice, primaryClass } from "@/components/quote/Notice";
 import { site } from "@/config/site";
 import { money } from "@/lib/catalog";
-import { longDate } from "@/lib/checkout";
+import { containerWord, longDate } from "@/lib/checkout";
 import { loadCheckout } from "@/lib/checkout-data";
 import { formatSpan } from "@/lib/hours";
 import { skuImages } from "@/lib/sku-images";
@@ -128,6 +128,13 @@ async function CheckoutView({ params }: PageProps) {
                   <p className="text-xs text-muted-foreground">
                     {item.presentation} · {item.quantity} × {money(item.unitPrice)}
                   </p>
+                  {item.containerExchange && (
+                    <p className="text-xs text-muted-foreground">
+                      {item.containersReturned > 0
+                        ? `Traes ${containerWord(item.containerName, item.containersReturned)} a cambio`
+                        : "Incluye envase"}
+                    </p>
+                  )}
                 </div>
                 <p className="shrink-0 font-semibold text-primary">{money(item.lineTotal)}</p>
               </li>
@@ -136,6 +143,12 @@ async function CheckoutView({ params }: PageProps) {
           <dl className="mt-3 space-y-1.5 border-t border-border pt-4 text-sm">
             <Row label="Subtotal" value={money(quote.subtotal)} />
             <Row label="IVA" value={money(quote.tax)} />
+            {view.checkout && view.checkout.containerCredit > 0 && (
+              <Row
+                label="Envases a cambio con IVA"
+                value={`−${money(view.checkout.containerCredit + view.checkout.containerCreditTax)}`}
+              />
+            )}
             {view.checkout && view.checkout.deliveryFee > 0 && (
               <Row
                 label="Reparto con IVA"

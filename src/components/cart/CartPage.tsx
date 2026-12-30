@@ -10,6 +10,7 @@ import { buildWhatsAppUrl } from "@/config/site";
 import { cartMessage, MAX_QUANTITY, subtotal, type CartCheck, type CartItem } from "@/lib/cart";
 import { cart, useCart } from "@/lib/cart-store";
 import { catalogHref, money } from "@/lib/catalog";
+import { daysText, useQuoteValidityDays } from "@/lib/quote-validity";
 import { cn } from "@/lib/utils";
 
 import { CartAccount } from "./CartAccount";
@@ -92,6 +93,7 @@ function useCartCheck(items: CartItem[] | null) {
 
 export function CartPage() {
   const items = useCart();
+  const validityDays = useQuoteValidityDays();
   const { gone, notices } = useCartCheck(items);
   const [quoteOpen, setQuoteOpen] = useState(false);
 
@@ -323,7 +325,7 @@ export function CartPage() {
               </p>
               <p className="flex items-center gap-3">
                 <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-                Precios antes de IVA. La cotización vive 10 días.
+                Precios antes de IVA.{validityDays ? ` La cotización vive ${daysText(validityDays)}.` : ""}
               </p>
             </div>
           </aside>

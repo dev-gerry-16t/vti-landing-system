@@ -1,6 +1,6 @@
 # Spec 008 — El catálogo se actualiza al guardar en el backoffice
 
-Estado: borrador (pendiente importante; el dueño eligió el aviso desde la base, 20 dic 2026)
+Estado: implementado en TEST (ruta); el aviso desde la base es el spec 052 de vti-database-system
 Depende de: la caché del catálogo (spec 006). Necesita un spec de base en `vti-database-system/specs`.
 
 Cuando el backoffice cambia un precio, publica o despublica un SKU, o edita la guía de un producto, la landing borra la caché del catálogo. El cambio se ve en la siguiente visita, sin esperar los 5 minutos.
@@ -26,3 +26,11 @@ Desde el spec 006 el catálogo se guarda 5 minutos en el servidor. Un precio nue
 
 - Las fotos y su optimización.
 - El carrito, la cotización y Marti: ya leen el precio vigente.
+
+## Implementación (29 dic 2026)
+
+- `src/app/api/revalidar/route.ts`: `POST` con `Authorization: Bearer <REVALIDATE_SECRET>` llama `revalidateTag("catalogo", { expire: 0 })` (Next 16.5: desde fuera de una Server Action, `expire: 0` borra al momento). Sin secreto o con otro: 401. GET: 405.
+- `src/lib/revalidate.ts`: compara el secreto con `timingSafeEqual` sobre sus hashes; un secreto ausente o de menos de 32 caracteres no deja pasar a nadie.
+- Pruebas en `src/test/revalidate.test.ts`; probado con `next start`: 401, 401, 200 y 405.
+- Falta: `REVALIDATE_SECRET` en Vercel (TEST y producción), los secretos de Vault en la base, la prueba de punta a punta y, cuando funcione, subir el perfil `catalogo` a 1 hora.
+

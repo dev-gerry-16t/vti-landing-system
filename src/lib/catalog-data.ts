@@ -46,7 +46,7 @@ async function fetchPublishedRows(url: string, key: string, noStore: boolean): P
   return rows;
 }
 
-/** Productos publicados guardados 5 minutos (perfil `catalogo`, spec 006). */
+/** Productos publicados guardados 1 hora (perfil `catalogo`); la base borra la caché al cambiar (spec 008). */
 async function cachedPublishedRows(url: string, key: string): Promise<KnowledgeRow[]> {
   "use cache";
   cacheLife("catalogo");
@@ -55,7 +55,7 @@ async function cachedPublishedRows(url: string, key: string): Promise<KnowledgeR
 }
 
 /**
- * Catálogo publicado. Por defecto sale de la caché de 5 minutos.
+ * Catálogo publicado. Por defecto sale de la caché (1 hora, se borra al cambiar el catálogo).
  * `fresh: true` lee al momento: lo usa `/api/carrito` para mostrar el precio vigente antes de cotizar.
  */
 export async function getCatalogProducts({ fresh = false }: { fresh?: boolean } = {}): Promise<CatalogLoad> {

@@ -94,6 +94,19 @@
   --ring: oklch(0.387 0.064 220.1);
 }
 
+/*
+ * Letra del sistema para formularios, checkout y panel del cliente (spec 024). En Windows, Montserrat y
+ * Open Sans como fuente web se ven pixeleadas en letra chica; el backoffice ya usa Segoe UI por lo mismo.
+ * Cambia las variables de next/font en esa zona, así `font-display` y los títulos también la toman.
+ */
+@utility system-type {
+  --font-open-sans: "Segoe UI";
+  --font-montserrat: "Segoe UI";
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
 @utility dot-pattern {
   background-image: radial-gradient(var(--mist) 1.5px, transparent 1.5px);
   background-size: 22px 22px;

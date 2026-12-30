@@ -29,8 +29,19 @@ describe("parseQuotes", () => {
         total: 33118,
         publicCode: "5a69e685-b827-4ac5-b81b-c30e16de5722",
         itemCount: 2,
+        orderFolio: "",
+        pago: null,
       },
     ]);
+  });
+
+  it("pagada trae el folio del pedido y el estado del comprobante", () => {
+    const [paid, review] = parseQuotes([
+      { id: "a", folio: "F1", public_code: "c", estado: "PAGADA", order_folio: "VAL-2026-0002" },
+      { id: "b", folio: "F2", public_code: "d", estado: "VIGENTE", pago: "EN_REVISION" },
+    ]);
+    expect(paid).toMatchObject({ estado: "PAGADA", orderFolio: "VAL-2026-0002", pago: null });
+    expect(review).toMatchObject({ estado: "VIGENTE", pago: "EN_REVISION" });
   });
 
   it("un estado desconocido se toma como vigente", () => {

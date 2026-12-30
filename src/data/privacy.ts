@@ -2,7 +2,7 @@
 // El responsable, el correo y el domicilio salen de `site` para que cambien en un solo lugar.
 import { site } from "@/config/site";
 
-export const privacyUpdated = "27 de diciembre de 2026";
+export const privacyUpdated = "29 de diciembre de 2026";
 
 export type PrivacyBlock = { p: string } | { list: string[] };
 export type PrivacySection = { id: string; title: string; blocks: PrivacyBlock[] };
@@ -34,6 +34,8 @@ export const privacySections: PrivacySection[] = [
           "Tu cuenta de cliente en el sitio: correo electrónico y, si entras con Google, el nombre y la foto de perfil que Google comparte con nosotros. Cuando cotizas con tu cuenta, guardamos en ella tu nombre, WhatsApp, empresa y ciudad para no volver a pedírtelos. No usamos contraseñas: entras con Google o con un código que te enviamos por correo.",
           "WhatsApp, teléfono, correo electrónico, redes sociales o visita a sucursal: nombre, teléfono, correo electrónico y los datos de tu pedido.",
           "Cotizaciones, pedidos y envíos: nombre o razón social, teléfono, correo electrónico, domicilio de entrega y datos de la persona que recibe.",
+          "Pago de tu pedido en el sitio: el comprobante de tu transferencia (foto o PDF), el monto y la fecha que nos indiques. El comprobante puede mostrar tu nombre, tu banco y parte de tu número de cuenta; solo lo usamos para confirmar tu pago.",
+          "Envío de tu pedido: la dirección de entrega y el punto en el mapa que elegiste, para saber si te lo llevamos nosotros, con fletera o con tu propia guía. Si mandas tu guía, guardamos el archivo (foto o PDF), la paquetería y el número de guía.",
           "Facturación: nombre o razón social, RFC, régimen fiscal, código postal del domicilio fiscal, uso del CFDI y correo electrónico.",
         ],
       },
@@ -52,6 +54,7 @@ export const privacySections: PrivacySection[] = [
           "Atender tus preguntas y solicitudes de información.",
           "Elaborar y enviarte cotizaciones.",
           "Procesar, preparar y entregar tus pedidos, por paquetería o en sucursal.",
+          "Confirmar tus pagos y mostrarte tus pedidos, su envío y su guía en tu cuenta.",
           "Darte seguimiento por WhatsApp, teléfono o correo electrónico sobre tu solicitud, cotización o pedido.",
           "Emitir tus facturas y cumplir nuestras obligaciones fiscales y legales.",
           "Atender aclaraciones, devoluciones y el programa de envase a cambio.",
@@ -84,7 +87,7 @@ export const privacySections: PrivacySection[] = [
         p: "Estas transferencias no requieren tu consentimiento, porque son necesarias para cumplir la ley o el pedido que nos haces.",
       },
       {
-        p: "También usamos proveedores de tecnología que tratan datos por nuestra cuenta y solo para prestarnos su servicio: mensajería (WhatsApp), alojamiento del sitio y de nuestras bases de datos, inicio de sesión de tu cuenta, verificación contra robots (Cloudflare Turnstile), correo electrónico, Google si eliges entrar con tu cuenta de Google, Google Analytics para medir las visitas del sitio, y la plataforma y el modelo de inteligencia artificial que dan servicio al chat. Algunos de estos proveedores están fuera de México.",
+        p: "También usamos proveedores de tecnología que tratan datos por nuestra cuenta y solo para prestarnos su servicio: mensajería (WhatsApp), alojamiento del sitio y de nuestras bases de datos, inicio de sesión de tu cuenta, verificación contra robots (Cloudflare Turnstile), correo electrónico, Google si eliges entrar con tu cuenta de Google, Google Maps para buscar tu dirección de entrega y mostrarla en el mapa, Google Analytics para medir las visitas del sitio, y la plataforma y el modelo de inteligencia artificial que dan servicio al chat. Algunos de estos proveedores están fuera de México.",
       },
     ],
   },
@@ -144,7 +147,7 @@ export const privacySections: PrivacySection[] = [
         p: "Si entras a tu cuenta, guardamos una cookie de sesión para que no tengas que entrar en cada página. Se borra al cerrar sesión. Los formularios para entrar, para cotizar y de contacto usan Cloudflare Turnstile, que revisa señales técnicas de tu navegador para distinguir a una persona de un robot, sin mostrarte publicidad. La pantalla para entrar carga el botón oficial de Google, que puede usar sus propias cookies y se rige por el aviso de privacidad de Google.",
       },
       {
-        p: "La sección Sucursal muestra un mapa de Google Maps, y el sitio tiene enlaces a WhatsApp, Facebook, Instagram y TikTok. Esos servicios pueden usar sus propias cookies cuando cargas el mapa o abres sus enlaces, y se rigen por sus propios avisos de privacidad.",
+        p: "La sección Sucursal y el paso de envío del pago muestran mapas de Google Maps; al escribir tu dirección en ese paso, lo que escribes se envía a Google para sugerirte direcciones, y el sitio tiene enlaces a WhatsApp, Facebook, Instagram y TikTok. Esos servicios pueden usar sus propias cookies cuando cargas el mapa o abres sus enlaces, y se rigen por sus propios avisos de privacidad.",
       },
     ],
   },

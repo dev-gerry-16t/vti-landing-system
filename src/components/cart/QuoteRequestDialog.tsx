@@ -23,6 +23,7 @@ import {
   type QuoteRequestErrors,
   type QuoteResult,
 } from "@/lib/quote-request";
+import { daysText, useQuoteValidityDays, validUntilText } from "@/lib/quote-validity";
 import { createClient } from "@/lib/supabase/client";
 import { publicSupabaseEnv } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
@@ -134,6 +135,7 @@ export function QuoteRequestDialog({
   const [busy, setBusy] = useState<"send" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QuoteResult | null>(null);
+  const validityDays = useQuoteValidityDays();
   const [googleOff, setGoogleOff] = useState(!GOOGLE_CLIENT_ID);
 
   const onToken = useCallback((value: string | null) => {
@@ -263,7 +265,7 @@ export function QuoteRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[92dvh] max-w-lg overflow-y-auto rounded-3xl border-border p-6 sm:p-8">
+      <DialogContent className="system-type max-h-[92dvh] max-w-lg overflow-y-auto rounded-3xl border-border p-6 sm:p-8">
         {result ? (
           <div className="text-center">
             <CheckCircle2 className="mx-auto size-12 text-accent" aria-hidden="true" />
@@ -276,7 +278,7 @@ export function QuoteRequestDialog({
               {result.pdf === "enviado"
                 ? `Te enviamos el PDF a ${result.correo}. Puede tardar un par de minutos.`
                 : `Tu cotización quedó guardada. No pudimos generar el PDF en este momento: un asesor te lo enviará.`}{" "}
-              Es válida por 10 días.
+              {validUntilText(result.valid_until)}
             </p>
             {result.pdf === "enviado" && <SpamTip className="mt-3" />}
             <div className="mt-6 grid gap-3">
@@ -297,7 +299,7 @@ export function QuoteRequestDialog({
               <DialogTitle className="font-display text-2xl font-bold text-primary">Solicitar cotización</DialogTitle>
               <DialogDescription className="mt-1.5 text-sm text-muted-foreground">
                 {items.length} {items.length === 1 ? "producto" : "productos"}. Te enviamos el PDF a tu correo al
-                momento, con precios vigentes por 10 días.
+                momento{validityDays ? `, con precios vigentes por ${daysText(validityDays)}` : ""}.
               </DialogDescription>
             </div>
 

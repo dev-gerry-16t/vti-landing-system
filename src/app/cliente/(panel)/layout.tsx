@@ -31,7 +31,7 @@ async function Identity() {
 /** Panel del cliente (spec 004). La sesión la exige el proxy; sin ella, /cliente/entrar. */
 export default function ClientPanelLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-[85dvh] bg-mist/55">
+    <div className="system-type min-h-[85dvh] bg-mist/55">
       <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[225px_minmax(0,1fr)] lg:gap-10 lg:px-12 lg:py-9">
         <aside className="min-w-0">
           <div className="mb-5 hidden min-h-[104px] border-b border-border pb-6 lg:block">
@@ -39,7 +39,10 @@ export default function ClientPanelLayout({ children }: { children: ReactNode })
               <Identity />
             </Suspense>
           </div>
-          <ClientNav />
+          {/* Lee la URL: en rutas con folio (spec 020) se resuelve al pedirla, no al prerenderizar. */}
+          <Suspense fallback={<div className="h-11 lg:h-72" aria-hidden="true" />}>
+            <ClientNav />
+          </Suspense>
           <div className="mt-8 hidden rounded-lg border border-primary/15 bg-background p-4 lg:block">
             <p className="font-display text-sm font-semibold text-primary">¿Seguimos con tu fórmula?</p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">

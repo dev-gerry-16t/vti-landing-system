@@ -42,6 +42,7 @@ export function EstadoBadge({ estado }: { estado: QuoteEstado }) {
         estado === "VIGENTE" && "bg-primary/10 text-primary",
         estado === "VENCIDA" && "bg-mist text-muted-foreground",
         estado === "CANCELADA" && "bg-soft-orange text-accent-ink",
+        estado === "PAGADA" && "bg-primary text-white",
       )}
     >
       {estadoLabel[estado]}

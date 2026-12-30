@@ -16,7 +16,7 @@ type Message = { role: "user" | "bot"; text: string };
 const STORAGE_KEY = "valmarti-chat";
 const GREETING: Message = {
   role: "bot",
-  text: "Hola, soy Marti, asesor de VALMARTI. ¿Qué producto busca o qué quiere preparar?",
+  text: "Hola, soy Marti, asesor de VALMARTI. ¿Qué producto o materia prima busca?",
 };
 const ERROR_TEXT = `No pude responder en este momento. Inténtelo de nuevo o escríbanos por WhatsApp al ${site.whatsappDisplay}.`;
 

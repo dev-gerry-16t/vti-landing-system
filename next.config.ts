@@ -5,11 +5,14 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   cacheLife: {
-    /** Productos publicados del catálogo (spec 006): 5 minutos y se renueva en segundo plano. */
+    /**
+     * Productos publicados del catálogo: 1 hora y se renueva en segundo plano (spec 006 y 008).
+     * Un cambio en el backoffice la borra al momento: la base avisa a /api/revalidar (spec 052 de la base).
+     */
     catalogo: {
       stale: 300,
-      revalidate: 300,
-      expire: 3600,
+      revalidate: 3600,
+      expire: 86400,
     },
   },
   turbopack: {

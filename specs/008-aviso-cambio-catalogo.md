@@ -32,5 +32,7 @@ Desde el spec 006 el catálogo se guarda 5 minutos en el servidor. Un precio nue
 - `src/app/api/revalidar/route.ts`: `POST` con `Authorization: Bearer <REVALIDATE_SECRET>` llama `revalidateTag("catalogo", { expire: 0 })` (Next 16.5: desde fuera de una Server Action, `expire: 0` borra al momento). Sin secreto o con otro: 401. GET: 405.
 - `src/lib/revalidate.ts`: compara el secreto con `timingSafeEqual` sobre sus hashes; un secreto ausente o de menos de 32 caracteres no deja pasar a nadie.
 - Pruebas en `src/test/revalidate.test.ts`; probado con `next start`: 401, 401, 200 y 405.
-- Falta: `REVALIDATE_SECRET` en Vercel (TEST y producción), los secretos de Vault en la base, la prueba de punta a punta y, cuando funcione, subir el perfil `catalogo` a 1 hora.
+- Probado de punta a punta en TEST el 29 dic 2026: un precio guardado en el backoffice llegó como aviso (200) y se vio al recargar el catálogo.
+- Perfil `catalogo` subido a 1 hora (`revalidate: 3600`, `expire: 86400`), como decidió el dueño. `stale: 300` es lo que el navegador reusa sin preguntar.
+- Falta producción: spec 052 en la base de prod, secretos de Vault de prod (URL de www, sin bypass) y `REVALIDATE_SECRET` en el ambiente Production de Vercel, antes del merge a main.
 

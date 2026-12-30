@@ -3,7 +3,7 @@ import "server-only";
 import { getCatalogProducts } from "@/lib/catalog-data";
 
 /**
- * Foto de cada SKU según el catálogo publicado (caché de 5 minutos). La de la presentación si tiene;
+ * Foto de cada SKU según el catálogo publicado (caché del catálogo). La de la presentación si tiene;
  * si no, la del producto. Lo que ya no se publica queda sin foto.
  */
 export async function skuImages(skus: string[]): Promise<Record<string, string>> {

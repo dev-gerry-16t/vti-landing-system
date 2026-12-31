@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { ArrowUpRight, Check, Clock, MapPin, Navigation, Phone, Quote, Recycle } from "lucide-react";
+import { ArrowUpRight, Check, Clock, MapPin, Navigation, Phone, Recycle } from "lucide-react";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { quoteUrl, site } from "@/config/site";
@@ -13,7 +13,6 @@ import {
   returnableContainers,
   shippingPoints,
   steps,
-  testimonials,
 } from "@/data/content";
 import { MEXICO_DOTS, MEXICO_PATH, MEXICO_VIEWBOX } from "@/data/mexico-map";
 import { branchClock, formatSpan, openStatus, rowIndexFor } from "@/lib/hours";
@@ -427,39 +426,6 @@ export function Branch() {
             />
           </div>
         </Reveal>
-      </Container>
-    </section>
-  );
-}
-
-export function Testimonials() {
-  return (
-    <section aria-labelledby="testimonios-titulo" className="py-20 lg:py-28">
-      <Container>
-        <Reveal>
-          <h2
-            id="testimonios-titulo"
-            className="text-[28px] leading-tight font-bold tracking-tight text-primary md:text-[40px]"
-          >
-            Lo que dicen nuestros clientes.
-          </h2>
-        </Reveal>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {testimonials.map((t, i) => (
-            <Reveal key={i} delay={i * 0.08}>
-              <figure className="flex h-full flex-col rounded-2xl border border-dashed border-input p-7">
-                <Quote className="size-7 text-accent" strokeWidth={1.5} aria-hidden="true" />
-                <blockquote className="mt-4 flex-1 text-base text-muted-foreground">{t.quote}</blockquote>
-                <figcaption className="mt-6">
-                  <p className="font-display text-base font-semibold text-primary">{t.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {t.business} · {t.city}
-                  </p>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
       </Container>
     </section>
   );

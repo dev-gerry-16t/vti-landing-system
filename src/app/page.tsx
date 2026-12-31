@@ -6,6 +6,7 @@ import { Hero, Stats } from "@/components/landing/Hero";
 import { HeroPicks } from "@/components/landing/HeroPicks";
 import { HeroSphere } from "@/components/landing/HeroSphere";
 import { Aromas, Products } from "@/components/landing/Products";
+import { Testimonials, TestimonialsShell } from "@/components/landing/Testimonials";
 import { WholesaleSkus } from "@/components/landing/WholesaleSkus";
 import {
   Branch,
@@ -13,7 +14,6 @@ import {
   Faq,
   HowToBuy,
   Industries,
-  Testimonials,
   WhyUs,
   Wholesale,
 } from "@/components/landing/Sections";
@@ -105,7 +105,9 @@ export default function HomePage() {
         <HowToBuy />
         <Coverage />
         <Branch />
-        <Testimonials />
+        <Suspense fallback={<TestimonialsShell />}>
+          <Testimonials />
+        </Suspense>
         <Faq />
         <FinalCta />
         <ContactForm />

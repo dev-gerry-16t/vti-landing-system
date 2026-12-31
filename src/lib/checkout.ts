@@ -24,6 +24,8 @@ export type CheckoutItem = {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** Importe de la partida antes de IVA; es lo que se muestra en «Tu pedido». */
+  lineSubtotal: number;
   /** Partida de la cotización; con ella se guardan los envases a cambio (spec 053 de la base). */
   quoteItemId: string;
   /** El cliente puede entregar el envase vacío y se le descuenta `containerPrice` antes de IVA. */
@@ -201,6 +203,7 @@ export function parseCheckout(raw: unknown): CheckoutView {
         quantity: number(i.quantity),
         unitPrice: number(i.unit_price),
         lineTotal: Math.round((number(i.line_subtotal) + number(i.line_tax)) * 100) / 100,
+        lineSubtotal: number(i.line_subtotal),
         quoteItemId: text(i.quote_item_id),
         containerExchange: i.container_exchange === true && number(i.container_price) > 0,
         containerName: text(i.container_name),

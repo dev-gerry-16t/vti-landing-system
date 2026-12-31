@@ -52,7 +52,7 @@ const items = view.quote.items;
 describe("envase a cambio en el checkout", () => {
   it("lee las partidas a cambio y el descuento", () => {
     expect(items.map((i) => i.containerExchange)).toEqual([true, true, false]);
-    expect(items[0]).toMatchObject({ quoteItemId: "a", containerPrice: 450, taxRate: 0.16, containersReturned: 1 });
+    expect(items[0]).toMatchObject({ lineSubtotal: 41900, quoteItemId: "a", containerPrice: 450, taxRate: 0.16, containersReturned: 1 });
     expect(view.checkout).toMatchObject({ containerReturnsAllowed: true, containerCredit: 450, containerCreditTax: 72, amountDue: 60157.6 });
   });
 

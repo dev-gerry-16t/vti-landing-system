@@ -21,7 +21,7 @@ El precio de lista ya incluye el envase (tambos, ollas y cubetas). Quien recoge 
   - **comprobante en revisión**: solo lo que marcó y el ahorro;
   - siempre: «Recuerda traer tus envases vacíos, compatibles y en buen estado. De lo contrario, pagarás la diferencia al recoger/recibir».
 - `ContainerArt`: dibujo sencillo de porrón, tambo, olla y cubeta con los colores de la marca (no hay fotos de los envases).
-- «Tu pedido»: en las partidas a cambio, «Incluye envase» o «Traes 2 tambos a cambio», y el renglón «Envases a cambio» restado del subtotal, antes de IVA; el IVA que se muestra ya es sobre lo que se lleva (corrección del 31 dic 2026, a pedido del usuario).
+- «Tu pedido»: cada producto muestra su importe antes de IVA (`lineSubtotal`), para que los renglones sumen el subtotal (31 dic 2026). En las partidas a cambio, «Incluye envase» o «Traes 2 tambos a cambio», y el renglón «Envases a cambio» restado del subtotal, antes de IVA; el IVA que se muestra ya es sobre lo que se lleva (corrección del 31 dic 2026, a pedido del usuario).
 - Funciones puras en `src/lib/checkout.ts`: `containerReturnsPayload`, `containerCreditPreview`, `containerWord`, `containerKind`, `containerLabel`, `containerModeOf` y `countsForMode`.
 
 ## Fuera de alcance

@@ -136,7 +136,7 @@ async function CheckoutView({ params }: PageProps) {
                     </p>
                   )}
                 </div>
-                <p className="shrink-0 font-semibold text-primary">{money(item.lineTotal)}</p>
+                <p className="shrink-0 font-semibold text-primary">{money(item.lineSubtotal)}</p>
               </li>
             ))}
           </ul>

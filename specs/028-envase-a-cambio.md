@@ -24,6 +24,12 @@ El precio de lista ya incluye el envase (tambos, ollas y cubetas). Quien recoge 
 - «Tu pedido»: cada producto muestra su importe antes de IVA (`lineSubtotal`), para que los renglones sumen el subtotal (31 dic 2026). En las partidas a cambio, «Incluye envase» o «Traes 2 tambos a cambio», y el renglón «Envases a cambio» restado del subtotal, antes de IVA; el IVA que se muestra ya es sobre lo que se lleva (corrección del 31 dic 2026, a pedido del usuario).
 - Funciones puras en `src/lib/checkout.ts`: `containerReturnsPayload`, `containerCreditPreview`, `containerWord`, `containerKind`, `containerLabel`, `containerModeOf` y `countsForMode`.
 
+- «Monto que transferiste» sigue al monto a transferir cuando cambian los envases o la entrega, hasta que el cliente escribe otro (antes se quedaba con el monto con el que abrió la página; 31 dic 2026).
+
+## Pendiente de preguntar
+
+- La tarjeta nombra el envase con su nombre del catálogo («Cubeta de 19 kg») y «Tu pedido» con la presentación («Cubeta 20 kg»). Propuesta: nombrar el envase solo por su tipo y tomar el tamaño de la presentación. Se deja así por ahora (31 dic 2026).
+
 ## Fuera de alcance
 
 - El PDF de la cotización lo genera MicroServicios: la leyenda del envase va en su spec.

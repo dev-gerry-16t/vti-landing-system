@@ -14,7 +14,7 @@ El precio de lista ya incluye el envase (tambos, ollas y cubetas). Quien recoge 
   - encabezado «Trae tus envases y paga menos»: «Tu pedido incluye N envases nuevos. Si ya tienes los tuyos, tráelos a la sucursal» (al recoger) o «entrégaselos al repartidor al recibir tu pedido» (reparto propio);
   - **un solo envase posible**: una casilla «Sí, llevaré mi porrón de 25 litros», con el ahorro;
   - **más de uno**: «¿Llevarás tus envases vacíos?» con «No, necesito envases nuevos» (de entrada), «Sí, llevaré todos mis envases» (con el ahorro máximo) y «Solo llevaré algunos»; con sí o algunos aparece cada envase con su dibujo, «Necesitas N · producto», «Ahorra $X por envase», «Llevarás tu propio envase / Recibirás un envase nuevo», y una casilla (1 pieza) o un contador (varias);
-  - resumen: «Envases que llevarás: 2 de 3», «Envases nuevos que pagarás: 1» y «Tu ahorro, IVA incluido»;
+  - resumen: «Envases que llevarás: 2 de 3», «Envases nuevos que pagarás: 1» y «Tu ahorro, antes de IVA» (todos los ahorros de la tarjeta van sin IVA, como «Envases a cambio» en «Tu pedido»; 31 dic 2026);
   - **cada respuesta se guarda sola** medio segundo después del último clic (`checkout_save_container_returns`, solo cuenta la última llamada) y la página vuelve a leer el monto; no hay botón;
   - el monto y el desglose no se repiten en la tarjeta: van en el paso 2 y en «Tu pedido»;
   - **fletera o guía propia**: una nota de que el pedido incluye los envases y que al recoger o con nuestro reparto se descuentan;

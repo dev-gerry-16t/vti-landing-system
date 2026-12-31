@@ -49,9 +49,10 @@ export function ContainerReturns({ code, data, locked }: { code: string; data: C
 
 const savedCounts = (items: CheckoutItem[]): ContainerCounts =>
   Object.fromEntries(items.map((i) => [i.quoteItemId, i.containersReturned]));
-const unitSaving = (i: CheckoutItem) => Math.round(i.containerPrice * (1 + i.taxRate) * 100) / 100;
+// El ahorro se muestra antes de IVA, igual que el renglón «Envases a cambio» de «Tu pedido» (decisión del 31 dic 2026).
+const unitSaving = (i: CheckoutItem) => i.containerPrice;
 const savingOf = (items: CheckoutItem[], counts: ContainerCounts) =>
-  Math.round(items.reduce((s, i) => s + (counts[i.quoteItemId] ?? 0) * i.containerPrice * (1 + i.taxRate), 0) * 100) / 100;
+  Math.round(items.reduce((s, i) => s + (counts[i.quoteItemId] ?? 0) * i.containerPrice, 0) * 100) / 100;
 const reminder = (pickup: boolean) =>
   `Recuerda traer tus envases vacíos, compatibles y en buen estado. De lo contrario, pagarás la diferencia al ${pickup ? "recoger" : "recibir"}.`;
 
@@ -165,7 +166,7 @@ function Editor({ code, items, pickup }: { code: string; items: CheckoutItem[]; 
             <span className="flex items-center gap-2 font-semibold text-emerald-700">
               <CheckCircle2 className="size-5" aria-hidden="true" />
               Tu ahorro
-              <span className="text-xs font-normal text-muted-foreground">IVA incluido</span>
+              <span className="text-xs font-normal text-muted-foreground">antes de IVA</span>
             </span>
             <span className="font-display text-xl font-bold text-emerald-700">{money(savingOf(items, counts))}</span>
           </div>
@@ -322,7 +323,7 @@ function Summary({ items, pickup }: { items: CheckoutItem[]; pickup: boolean }) 
         ))}
       </ul>
       <p className="mt-3 text-sm font-semibold text-emerald-700">
-        Tu ahorro: {money(savingOf(items, savedCounts(items)))} con IVA
+        Tu ahorro: {money(savingOf(items, savedCounts(items)))} antes de IVA
       </p>
       <p className="mt-2 text-xs text-muted-foreground">{reminder(pickup)}</p>
     </section>

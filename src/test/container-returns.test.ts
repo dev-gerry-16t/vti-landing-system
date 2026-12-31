@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  containerKind,
+  containerLabel,
+  containerModeOf,
+  countsForMode,
   containerCreditPreview,
   containerReturnsPayload,
   containerWord,
@@ -76,5 +80,26 @@ describe("envase a cambio en el checkout", () => {
     expect(containerWord("Olla 200 Lts", 1)).toBe("1 olla");
     expect(containerWord("Envase Cubeta - 19 kg", 3)).toBe("3 cubetas");
     expect(containerWord("Porrón 20 Lts", 2)).toBe("2 porrones");
+  });
+
+  it("nombra y reconoce el envase para la tarjeta", () => {
+    expect(containerLabel("Tambo 200 Lts")).toBe("Tambo de 200 litros");
+    expect(containerLabel("Envase Cubeta - 19 kg")).toBe("Cubeta de 19 kg");
+    expect(containerLabel("Porrón 25 Lts")).toBe("Porrón de 25 litros");
+    expect(containerLabel("Olla 200 Lts")).toBe("Olla de 200 litros");
+    expect(containerKind("Envase Cubeta - 19 kg")).toBe("cubeta");
+    expect(containerKind("Porrón 25 Lts")).toBe("porron");
+    expect(containerKind("Caja")).toBe("envase");
+  });
+
+  it("lee la respuesta guardada y arma los envases según la respuesta", () => {
+    expect(containerModeOf(items)).toBe("some");
+    const none = items.map((i) => ({ ...i, containersReturned: 0 }));
+    expect(containerModeOf(none)).toBe("none");
+    const all = items.map((i) => ({ ...i, containersReturned: i.quantity }));
+    expect(containerModeOf(all)).toBe("all");
+    expect(countsForMode(items, "all", {})).toEqual({ a: 2, b: 1 });
+    expect(countsForMode(items, "none", { a: 2 })).toEqual({ a: 0, b: 0 });
+    expect(countsForMode(items, "some", { a: 9, b: -1 })).toEqual({ a: 2, b: 0 });
   });
 });

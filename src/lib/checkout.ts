@@ -389,3 +389,46 @@ export function containerWord(name: string, n: number): string {
   const plural = base === "porrón" ? "porrones" : `${base}s`;
   return `${n} ${n === 1 ? base : plural}`;
 }
+
+export type ContainerKind = "porron" | "tambo" | "olla" | "cubeta" | "envase";
+
+/** Tipo de envase por su nombre en el catálogo de envases. */
+export function containerKind(name: string): ContainerKind {
+  const n = name.toLowerCase();
+  if (n.includes("porr")) return "porron";
+  if (n.includes("tambo")) return "tambo";
+  if (n.includes("olla")) return "olla";
+  if (n.includes("cubeta")) return "cubeta";
+  return "envase";
+}
+
+/** «Tambo 200 Lts» → «Tambo de 200 litros»; «Envase Cubeta - 19 kg» → «Cubeta de 19 kg». */
+export function containerLabel(name: string): string {
+  const clean = name.replace(/^envase\s+/i, "").replace(/\s+-\s+/, " ").trim();
+  const m = clean.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(lts?|l|litros?|kg)\.?$/i);
+  if (!m) return clean;
+  const unit = /^kg$/i.test(m[3]) ? "kg" : Number(m[2]) === 1 ? "litro" : "litros";
+  return `${m[1]} de ${m[2]} ${unit}`;
+}
+
+/** Qué contesta el cliente: no lleva envases, lleva todos o solo algunos. */
+export type ContainerMode = "none" | "all" | "some";
+
+/** Lo que ya está guardado, leído como respuesta. */
+export function containerModeOf(items: CheckoutItem[]): ContainerMode {
+  const exchange = items.filter((i) => i.containerExchange);
+  const pieces = exchange.reduce((n, i) => n + i.containersReturned, 0);
+  if (pieces === 0) return "none";
+  return exchange.every((i) => i.containersReturned >= i.quantity) ? "all" : "some";
+}
+
+/** Envases por partida según la respuesta; con «algunos» se usa lo que marcó. */
+export function countsForMode(items: CheckoutItem[], mode: ContainerMode, some: ContainerCounts): ContainerCounts {
+  const exchange = items.filter((i) => i.containerExchange);
+  return Object.fromEntries(
+    exchange.map((i) => [
+      i.quoteItemId,
+      mode === "all" ? i.quantity : mode === "none" ? 0 : Math.min(Math.max(Math.trunc(some[i.quoteItemId] ?? 0), 0), i.quantity),
+    ]),
+  );
+}

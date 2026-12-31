@@ -10,13 +10,19 @@ El precio de lista ya incluye el envase (tambos, ollas y cubetas). Quien recoge 
 ## Alcance
 
 - `parseCheckout` lee por partida `quoteItemId`, `containerExchange`, `containerName`, `containerPrice`, `taxRate` y `containersReturned`, y en el checkout `containerReturnsAllowed`, `containerCredit` y `containerCreditTax`. Un checkout sin esos campos queda sin cambio.
-- `ContainerReturns` (`src/components/checkout/ContainerReturns.tsx`), debajo de la entrega elegida:
-  - **entrega que lo permite**: «¿Traes tus envases a cambio?», un contador por partida (de 0 a las piezas), el descuento antes de IVA calculado al momento y «Aplicar al monto», que llama a `checkout_save_container_returns` y vuelve a leer la página;
-  - **fletera o guía propia**: una nota de que el precio incluye el envase y que al recoger o con nuestro reparto se descuenta;
-  - **comprobante en revisión**: solo lo que marcó, sin editar;
-  - siempre: «Si al recibir no traes los envases o vienen dañados, pagas la diferencia ahí: el envase con IVA».
+- `ContainerReturns` (`src/components/checkout/ContainerReturns.tsx`), debajo de la entrega elegida. Diseño pulido el 31 dic 2026 a partir de la propuesta del usuario:
+  - encabezado «Trae tus envases y paga menos»: «Tu pedido incluye N envases nuevos. Si ya tienes los tuyos, tráelos a la sucursal» (al recoger) o «entrégaselos al repartidor al recibir tu pedido» (reparto propio);
+  - **un solo envase posible**: una casilla «Sí, llevaré mi porrón de 25 litros», con el ahorro;
+  - **más de uno**: «¿Llevarás tus envases vacíos?» con «No, necesito envases nuevos» (de entrada), «Sí, llevaré todos mis envases» (con el ahorro máximo) y «Solo llevaré algunos»; con sí o algunos aparece cada envase con su dibujo, «Necesitas N · producto», «Ahorra $X por envase», «Llevarás tu propio envase / Recibirás un envase nuevo», y una casilla (1 pieza) o un contador (varias);
+  - resumen: «Envases que llevarás: 2 de 3», «Envases nuevos que pagarás: 1» y «Tu ahorro, IVA incluido»;
+  - **cada respuesta se guarda sola** medio segundo después del último clic (`checkout_save_container_returns`, solo cuenta la última llamada) y la página vuelve a leer el monto; no hay botón;
+  - el monto y el desglose no se repiten en la tarjeta: van en el paso 2 y en «Tu pedido»;
+  - **fletera o guía propia**: una nota de que el pedido incluye los envases y que al recoger o con nuestro reparto se descuentan;
+  - **comprobante en revisión**: solo lo que marcó y el ahorro;
+  - siempre: «Recuerda traer tus envases vacíos, compatibles y en buen estado. De lo contrario, pagarás la diferencia al recoger/recibir».
+- `ContainerArt`: dibujo sencillo de porrón, tambo, olla y cubeta con los colores de la marca (no hay fotos de los envases).
 - «Tu pedido»: en las partidas a cambio, «Incluye envase» o «Traes 2 tambos a cambio», y el renglón «Envases a cambio» restado del subtotal, antes de IVA; el IVA que se muestra ya es sobre lo que se lleva (corrección del 31 dic 2026, a pedido del usuario).
-- Funciones puras en `src/lib/checkout.ts`: `containerReturnsPayload`, `containerCreditPreview` y `containerWord`.
+- Funciones puras en `src/lib/checkout.ts`: `containerReturnsPayload`, `containerCreditPreview`, `containerWord`, `containerKind`, `containerLabel`, `containerModeOf` y `countsForMode`.
 
 ## Fuera de alcance
 

@@ -32,8 +32,8 @@ export function CheckoutFlow({ code, data, pickup }: { code: string; data: Check
       />
       {data.checkout && !editing && (
         <ContainerReturns
-          // Al cambiar lo guardado (por ejemplo, la base quitó los envases al cambiar la entrega) se reinicia.
-          key={`${data.checkout.fulfillment}:${data.quote.items.map((i) => i.containersReturned).join(",")}`}
+          // Cambiar la entrega lo desmonta (editing) y al volver lee lo guardado.
+          key={data.checkout.fulfillment}
           code={code}
           data={data}
           locked={inReview}

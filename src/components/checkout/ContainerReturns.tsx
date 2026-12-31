@@ -149,8 +149,8 @@ function Editor({
         <p className="text-sm text-foreground">
           {preview.pieces > 0 ? (
             <>
-              Descuento: <span className="font-semibold">{money(preview.withTax)}</span>{" "}
-              <span className="text-muted-foreground">con IVA</span>
+              Descuento: <span className="font-semibold">{money(preview.credit)}</span>{" "}
+              <span className="text-muted-foreground">antes de IVA</span>
             </>
           ) : (
             <span className="text-muted-foreground">Sin envases a cambio.</span>

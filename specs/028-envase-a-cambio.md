@@ -11,11 +11,11 @@ El precio de lista ya incluye el envase (tambos, ollas y cubetas). Quien recoge 
 
 - `parseCheckout` lee por partida `quoteItemId`, `containerExchange`, `containerName`, `containerPrice`, `taxRate` y `containersReturned`, y en el checkout `containerReturnsAllowed`, `containerCredit` y `containerCreditTax`. Un checkout sin esos campos queda sin cambio.
 - `ContainerReturns` (`src/components/checkout/ContainerReturns.tsx`), debajo de la entrega elegida:
-  - **entrega que lo permite**: «¿Traes tus envases a cambio?», un contador por partida (de 0 a las piezas), el descuento con IVA calculado al momento y «Aplicar al monto», que llama a `checkout_save_container_returns` y vuelve a leer la página;
+  - **entrega que lo permite**: «¿Traes tus envases a cambio?», un contador por partida (de 0 a las piezas), el descuento antes de IVA calculado al momento y «Aplicar al monto», que llama a `checkout_save_container_returns` y vuelve a leer la página;
   - **fletera o guía propia**: una nota de que el precio incluye el envase y que al recoger o con nuestro reparto se descuenta;
   - **comprobante en revisión**: solo lo que marcó, sin editar;
   - siempre: «Si al recibir no traes los envases o vienen dañados, pagas la diferencia ahí: el envase con IVA».
-- «Tu pedido»: en las partidas a cambio, «Incluye envase» o «Traes 2 tambos a cambio», y el renglón «Envases a cambio con IVA» restado antes del total.
+- «Tu pedido»: en las partidas a cambio, «Incluye envase» o «Traes 2 tambos a cambio», y el renglón «Envases a cambio» restado del subtotal, antes de IVA; el IVA que se muestra ya es sobre lo que se lleva (corrección del 31 dic 2026, a pedido del usuario).
 - Funciones puras en `src/lib/checkout.ts`: `containerReturnsPayload`, `containerCreditPreview` y `containerWord`.
 
 ## Fuera de alcance

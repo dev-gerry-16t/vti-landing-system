@@ -142,13 +142,11 @@ async function CheckoutView({ params }: PageProps) {
           </ul>
           <dl className="mt-3 space-y-1.5 border-t border-border pt-4 text-sm">
             <Row label="Subtotal" value={money(quote.subtotal)} />
-            <Row label="IVA" value={money(quote.tax)} />
+            {/* El envase a cambio se descuenta del subtotal, antes de IVA; el IVA ya es sobre lo que se lleva. */}
             {view.checkout && view.checkout.containerCredit > 0 && (
-              <Row
-                label="Envases a cambio con IVA"
-                value={`−${money(view.checkout.containerCredit + view.checkout.containerCreditTax)}`}
-              />
+              <Row label="Envases a cambio" value={`−${money(view.checkout.containerCredit)}`} />
             )}
+            <Row label="IVA" value={money(quote.tax - (view.checkout?.containerCreditTax ?? 0))} />
             {view.checkout && view.checkout.deliveryFee > 0 && (
               <Row
                 label="Reparto con IVA"

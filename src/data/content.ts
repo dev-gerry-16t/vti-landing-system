@@ -97,7 +97,7 @@ export const steps = [
     text: "Dinos qué producto, presentación y cantidad necesitas.",
   },
   { title: "Recibe tu cotización", text: "Precio, disponibilidad y costo de envío." },
-  { title: "Recibe tu pedido", text: "Enviamos a todo México [tiempo estimado por confirmar]." },
+  { title: "Recibe tu pedido", text: "Te lo entregamos en sucursal, con nuestro reparto o en la paquetería que elijas." },
 ];
 
 export const shippingPoints: { icon: LucideIcon; text: string }[] = [
@@ -117,7 +117,7 @@ export const faqs = [
   },
   {
     q: "¿Hacen envíos a todo México?",
-    a: "Sí, distribuimos a nivel nacional. [Tiempos y costos por confirmar].",
+    a: "Sí, enviamos a todo México. Nuestro negocio es el producto, no el traslado: no cobramos sobreprecio por envío, y así mantenemos precios bajos. Llevamos tu mercancía a la paquetería de tu confianza y tú pagas el flete directo con ella. Si no tienes una, te recomendamos Tres Guerras.",
   },
   {
     q: "¿Puedo traer mi propio tambo, olla o porrón?",

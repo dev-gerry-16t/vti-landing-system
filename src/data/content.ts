@@ -63,8 +63,8 @@ export const heroPicks = ["EH-0109-1LTS", "CP-0265-1KG", "MT-0306-1LTS", "MU-029
 /** Envase a cambio: como un refresco retornable, si el cliente trae su envase solo paga el producto. */
 export const returnableContainers = {
   title: "Trae tu envase y paga solo el producto",
-  text: "Si traes tu tambo, olla o porrón a nuestra sucursal, te cobramos solo el producto, sin el envase. Así tu precio baja en cada recompra.",
-  containers: ["Tambos", "Ollas", "Porrones"],
+  text: "Si traes tu tambo, olla, porrón o cubeta vacíos al recoger en sucursal o al recibir con nuestro reparto, te descontamos el envase del precio. Así tu precio baja en cada recompra.",
+  containers: ["Tambos", "Ollas", "Porrones", "Cubetas"],
 };
 
 export const industries: { icon: LucideIcon; title: string; text: string }[] = [
@@ -97,7 +97,7 @@ export const steps = [
     text: "Dinos qué producto, presentación y cantidad necesitas.",
   },
   { title: "Recibe tu cotización", text: "Precio, disponibilidad y costo de envío." },
-  { title: "Recibe tu pedido", text: "Enviamos a todo México [tiempo estimado por confirmar]." },
+  { title: "Recibe tu pedido", text: "Te lo entregamos en sucursal, con nuestro reparto o en la paquetería que elijas." },
 ];
 
 export const shippingPoints: { icon: LucideIcon; text: string }[] = [
@@ -117,11 +117,11 @@ export const faqs = [
   },
   {
     q: "¿Hacen envíos a todo México?",
-    a: "Sí, distribuimos a nivel nacional. [Tiempos y costos por confirmar].",
+    a: "Sí, enviamos a todo México. Nuestro negocio es el producto, no el traslado: no cobramos sobreprecio por envío, y así mantenemos precios bajos. Llevamos tu mercancía a la paquetería de tu confianza y tú pagas el flete directo con ella. Si no tienes una, te recomendamos Tres Guerras.",
   },
   {
-    q: "¿Puedo traer mi propio tambo, olla o porrón?",
-    a: "Sí. Si traes tu envase a la sucursal en Av. Acueducto 35, Panorámica, Ecatepec, te cobramos solo el producto y obtienes un precio más bajo.",
+    q: "¿Puedo traer mi propio tambo, olla, porrón o cubeta?",
+    a: "Sí. Si traes tu tambo, olla, porrón o cubeta vacíos al recoger en sucursal o al recibir con nuestro reparto, te descontamos el envase del precio.",
   },
   { q: "¿Los precios incluyen IVA?", a: "La materia prima se cotiza antes de IVA." },
   {

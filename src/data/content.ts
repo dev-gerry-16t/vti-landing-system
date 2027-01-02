@@ -106,13 +106,6 @@ export const shippingPoints: { icon: LucideIcon; text: string }[] = [
   { icon: ShieldCheck, text: "Empaque seguro para químicos" },
 ];
 
-// Placeholders: reemplazar con testimonios reales. No inventar reseñas ni calificaciones.
-export const testimonials = [
-  { quote: "[Testimonio de cliente real]", name: "[Nombre del cliente]", business: "[Tipo de negocio]", city: "[Ciudad]" },
-  { quote: "[Testimonio de cliente real]", name: "[Nombre del cliente]", business: "[Tipo de negocio]", city: "[Ciudad]" },
-  { quote: "[Testimonio de cliente real]", name: "[Nombre del cliente]", business: "[Tipo de negocio]", city: "[Ciudad]" },
-];
-
 export const faqs = [
   {
     q: "¿Venden al menudeo o solo mayoreo?",

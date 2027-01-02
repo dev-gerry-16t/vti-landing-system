@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
       revalidate: 3600,
       expire: 86400,
     },
+    /** Reseñas de Google Maps de la sucursal: se vuelven a pedir cada 6 horas (spec 029). */
+    resenas: {
+      stale: 300,
+      revalidate: 21600,
+      expire: 86400,
+    },
   },
   turbopack: {
     rules: {

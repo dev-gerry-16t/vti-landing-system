@@ -3,6 +3,7 @@
 import { Clock, FileClock, FileWarning } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { ContainerReturns } from "@/components/checkout/ContainerReturns";
 import { DeliveryStep, type PickupInfo } from "@/components/checkout/DeliveryStep";
 import { FreightBox, PaymentStep } from "@/components/checkout/PaymentStep";
 import { WhatsAppButton } from "@/components/quote/Notice";
@@ -29,6 +30,15 @@ export function CheckoutFlow({ code, data, pickup }: { code: string; data: Check
         onEdit={() => setEditing(true)}
         onSaved={() => setEditing(false)}
       />
+      {data.checkout && !editing && (
+        <ContainerReturns
+          // Cambiar la entrega lo desmonta (editing) y al volver lee lo guardado.
+          key={data.checkout.fulfillment}
+          code={code}
+          data={data}
+          locked={inReview}
+        />
+      )}
       {inReview && data.checkout?.fulfillment === "FREIGHT_COLLECT" && <FreightBox code={code} data={data} />}
       {!inReview && data.checkout && !editing && <PaymentStep code={code} data={data} />}
       {!inReview && (!data.checkout || editing) && (

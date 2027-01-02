@@ -24,6 +24,17 @@ export type CheckoutItem = {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** Importe de la partida antes de IVA; es lo que se muestra en «Tu pedido». */
+  lineSubtotal: number;
+  /** Partida de la cotización; con ella se guardan los envases a cambio (spec 053 de la base). */
+  quoteItemId: string;
+  /** El cliente puede entregar el envase vacío y se le descuenta `containerPrice` antes de IVA. */
+  containerExchange: boolean;
+  containerName: string;
+  containerPrice: number;
+  /** Tasa de IVA de la partida (0.16), para calcular el descuento con IVA. */
+  taxRate: number;
+  containersReturned: number;
 };
 
 export type CheckoutAddress = {
@@ -86,6 +97,11 @@ export type CheckoutData = {
     address: CheckoutAddress | null;
     deliveryFee: number;
     deliveryTax: number;
+    /** La entrega permite el envase a cambio: recoger en sucursal o reparto propio. */
+    containerReturnsAllowed: boolean;
+    /** Descuento por envases a cambio, antes de IVA, y su IVA. */
+    containerCredit: number;
+    containerCreditTax: number;
     amountDue: number;
     freightQuoteRequestedAt: string;
     freightQuotes: FreightQuote[];
@@ -187,6 +203,13 @@ export function parseCheckout(raw: unknown): CheckoutView {
         quantity: number(i.quantity),
         unitPrice: number(i.unit_price),
         lineTotal: Math.round((number(i.line_subtotal) + number(i.line_tax)) * 100) / 100,
+        lineSubtotal: number(i.line_subtotal),
+        quoteItemId: text(i.quote_item_id),
+        containerExchange: i.container_exchange === true && number(i.container_price) > 0,
+        containerName: text(i.container_name),
+        containerPrice: number(i.container_price),
+        taxRate: number(i.line_subtotal) > 0 ? Math.round((number(i.line_tax) / number(i.line_subtotal)) * 10000) / 10000 : 0,
+        containersReturned: number(i.containers_returned),
       })),
     },
     account: {
@@ -221,6 +244,9 @@ export function parseCheckout(raw: unknown): CheckoutView {
             address: parseAddress(c.address),
             deliveryFee: number(c.delivery_fee),
             deliveryTax: number(c.delivery_tax),
+            containerReturnsAllowed: c.container_returns_allowed === true,
+            containerCredit: number(c.container_credit),
+            containerCreditTax: number(c.container_credit_tax),
             amountDue: number(c.amount_due),
             freightQuoteRequestedAt: text(c.freight_quote_requested_at),
             freightQuotes: list(c.freight_quotes).flatMap((f) => {
@@ -330,4 +356,82 @@ export function longDate(value: string): string {
     year: "numeric",
     timeZone: "America/Mexico_City",
   }).format(date);
+}
+
+/** Envases a cambio que el cliente marcó, por partida (`quoteItemId` → piezas). */
+export type ContainerCounts = Record<string, number>;
+
+/** Lo que manda `checkout_save_container_returns`: solo partidas a cambio, piezas enteras de 1 a la cantidad. */
+export function containerReturnsPayload(items: CheckoutItem[], counts: ContainerCounts) {
+  return items.flatMap((item) => {
+    if (!item.containerExchange) return [];
+    const n = Math.min(Math.max(Math.trunc(counts[item.quoteItemId] ?? 0), 0), item.quantity);
+    return n > 0 ? [{ quote_item_id: item.quoteItemId, quantity: n }] : [];
+  });
+}
+
+/** Descuento que verá el cliente antes de guardar: envases antes de IVA y con IVA, como lo calcula la base. */
+export function containerCreditPreview(items: CheckoutItem[], counts: ContainerCounts) {
+  let credit = 0;
+  let withTax = 0;
+  let pieces = 0;
+  for (const { quote_item_id, quantity } of containerReturnsPayload(items, counts)) {
+    const item = items.find((i) => i.quoteItemId === quote_item_id)!;
+    credit += quantity * item.containerPrice;
+    withTax += quantity * item.containerPrice * (1 + item.taxRate);
+    pieces += quantity;
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return { credit: round(credit), withTax: round(withTax), pieces };
+}
+
+/** «2 tambos», «1 olla», «3 envases». */
+export function containerWord(name: string, n: number): string {
+  const lower = name.toLowerCase();
+  const base = lower.startsWith("tambo") ? "tambo" : lower.startsWith("olla") ? "olla" : lower.includes("cubeta") ? "cubeta" : lower.startsWith("porr") ? "porrón" : "envase";
+  const plural = base === "porrón" ? "porrones" : `${base}s`;
+  return `${n} ${n === 1 ? base : plural}`;
+}
+
+export type ContainerKind = "porron" | "tambo" | "olla" | "cubeta" | "envase";
+
+/** Tipo de envase por su nombre en el catálogo de envases. */
+export function containerKind(name: string): ContainerKind {
+  const n = name.toLowerCase();
+  if (n.includes("porr")) return "porron";
+  if (n.includes("tambo")) return "tambo";
+  if (n.includes("olla")) return "olla";
+  if (n.includes("cubeta")) return "cubeta";
+  return "envase";
+}
+
+/** «Tambo 200 Lts» → «Tambo de 200 litros»; «Envase Cubeta - 19 kg» → «Cubeta de 19 kg». */
+export function containerLabel(name: string): string {
+  const clean = name.replace(/^envase\s+/i, "").replace(/\s+-\s+/, " ").trim();
+  const m = clean.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(lts?|l|litros?|kg)\.?$/i);
+  if (!m) return clean;
+  const unit = /^kg$/i.test(m[3]) ? "kg" : Number(m[2]) === 1 ? "litro" : "litros";
+  return `${m[1]} de ${m[2]} ${unit}`;
+}
+
+/** Qué contesta el cliente: no lleva envases, lleva todos o solo algunos. */
+export type ContainerMode = "none" | "all" | "some";
+
+/** Lo que ya está guardado, leído como respuesta. */
+export function containerModeOf(items: CheckoutItem[]): ContainerMode {
+  const exchange = items.filter((i) => i.containerExchange);
+  const pieces = exchange.reduce((n, i) => n + i.containersReturned, 0);
+  if (pieces === 0) return "none";
+  return exchange.every((i) => i.containersReturned >= i.quantity) ? "all" : "some";
+}
+
+/** Envases por partida según la respuesta; con «algunos» se usa lo que marcó. */
+export function countsForMode(items: CheckoutItem[], mode: ContainerMode, some: ContainerCounts): ContainerCounts {
+  const exchange = items.filter((i) => i.containerExchange);
+  return Object.fromEntries(
+    exchange.map((i) => [
+      i.quoteItemId,
+      mode === "all" ? i.quantity : mode === "none" ? 0 : Math.min(Math.max(Math.trunc(some[i.quoteItemId] ?? 0), 0), i.quantity),
+    ]),
+  );
 }

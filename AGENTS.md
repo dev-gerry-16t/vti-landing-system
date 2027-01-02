@@ -5,7 +5,8 @@ Sitio público en Next.js (App Router), TypeScript y Tailwind. Adapta el diseño
 ## Reglas
 
 - El número de WhatsApp, el teléfono, la dirección y los enlaces de mapa de la sucursal, y el armado de mensajes viven solo en `src/config/site.ts`. Toda cotización pasa por `quoteUrl()`. El mapa de la sección Sucursal es el insertado oficial de Google (`/maps/embed?pb=…`, sin llave de API); `maps.google.com/maps?output=embed` no carga dentro de la página.
-- Los textos y listas de la landing (categorías, aromas, preguntas, pasos, testimonios) viven en `src/data/`. Los componentes solo los muestran.
+- Los textos y listas de la landing (categorías, aromas, preguntas, pasos) viven en `src/data/`. Los componentes solo los muestran.
+- «Lo que dicen nuestros clientes» muestra las reseñas reales de la ficha de Google Maps (spec 029): `getGoogleReviews()` las pide en el servidor a Places API (New) con `GOOGLE_PLACES_SERVER_KEY` y `GOOGLE_PLACE_ID` (sin `NEXT_PUBLIC_`), con caché de 6 horas (perfil `resenas`). Solo se muestran las de 4 o 5 estrellas con texto; el promedio y el total son los reales. Si Google no responde, la sección queda con el título y el enlace a Maps. Nunca se inventan reseñas ni se guardan en la base.
 - Las reglas de marca (logotipo, paleta, proporción de color, tipografía y aplicaciones) están resumidas en `../Manual Identidad/MANUAL_DE_MARCA.md`, a partir del manual oficial `1_VALMARTI_Manual_de_Marca_oficial.pdf`. Léelo antes de cambiar colores, logos o tipografía.
 - Los colores de marca son tokens en `src/app/globals.css`. El texto sobre naranja usa `primary-deep`; el naranja pequeño usa `accent-ink`.
 - Los logos se muestran con `<img>` y no se recolorean. El motivo de esfera de puntos usa `Isotipo` o `DotSphere`.

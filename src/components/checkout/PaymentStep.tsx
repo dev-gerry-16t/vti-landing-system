@@ -125,7 +125,9 @@ function ProofForm({ code, data, expired }: { code: string; data: CheckoutData; 
   const router = useRouter();
   const checkout = data.checkout!;
   const [file, setFile] = useState<File | null>(null);
-  const [amount, setAmount] = useState(checkout.amountDue.toFixed(2));
+  // Sigue al monto a transferir (cambia con la entrega o los envases a cambio) hasta que el cliente escribe otro.
+  const [typedAmount, setTypedAmount] = useState<string | null>(null);
+  const amount = typedAmount ?? checkout.amountDue.toFixed(2);
   const [paidAt, setPaidAt] = useState(() => (expired ? "" : localDateTimeValue(new Date())));
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -191,7 +193,7 @@ function ProofForm({ code, data, expired }: { code: string; data: CheckoutData; 
             inputMode="decimal"
             value={amount}
             onChange={(e) => {
-              setAmount(e.target.value.replace(/[^\d.]/g, ""));
+              setTypedAmount(e.target.value.replace(/[^\d.]/g, ""));
               setError("");
             }}
             className={fieldClass}
